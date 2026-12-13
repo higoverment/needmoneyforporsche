@@ -224,27 +224,44 @@
 
 
 
+
 <style id="ews-genz-theme">
-  body {
-    background: #070b14 !important;
+  html, body {
+    background-color: #070b14 !important;
     color: #f8fafc !important;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
   }
-  header, .status-strip, .exec-banner, .kpi-card, .panel, footer {
-    background: #0f172a !important;
-    border: 1px solid #334155 !important;
+  header, nav, main, section, article, aside, footer,
+  .container, .status-strip, .exec-banner, .kpi-card, .panel, .card, .box, .modal-box {
+    background-color: #0f172a !important;
+    color: #f8fafc !important;
+    border-color: #334155 !important;
+  }
+  body *:not(button):not(.b-high):not(.b-med):not(.b-low):not(.satire-pill):not(a) {
     color: #f8fafc !important;
   }
-  .kpi-val, .panel-title, h1, h2, h3, h4, strong, b { color: #ffffff !important; }
-  .kpi-label, .kpi-sub, p, span, td, th, label { color: #e2e8f0 !important; }
-  thead th { background: #1e293b !important; color: #38bdf8 !important; }
-  tbody tr:hover { background: #1e293b !important; }
-  td a { color: #38bdf8 !important; font-weight: 700 !important; text-decoration: none !important; }
-  td a:hover { text-decoration: underline !important; }
-  input, select {
-    background: #1e293b !important;
+  table, thead, tbody, tr, th, td {
+    background-color: #0f172a !important;
+    border-color: #334155 !important;
+  }
+  thead th {
+    background-color: #1e293b !important;
+    color: #38bdf8 !important;
+  }
+  tbody tr:hover, tbody tr:hover td {
+    background-color: #1e293b !important;
+  }
+  a { color: #38bdf8 !important; font-weight: 700 !important; text-decoration: none !important; }
+  a:hover { text-decoration: underline !important; }
+  input, select, textarea {
+    background-color: #1e293b !important;
     color: #ffffff !important;
     border: 1px solid #475569 !important;
+  }
+  button {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+    border: 1px solid #60a5fa !important;
   }
 
   .b-high { background: #991b1b !important; color: #ffffff !important; border: 1px solid #f87171 !important; }
@@ -263,16 +280,10 @@
     padding: 24px !important;
   }
   #detailModal .modal-box div,
-  #detailModal .modal-box p,
-  #detailModal .modal-box span,
-  #detailModal .modal-box li {
-    color: #f8fafc !important;
-  }
-  #detailModal .modal-box > div:not(.modal-head):not(.ews-upgrade-wrap) > div {
-    background: #1e293b !important;
-    border: 1px solid #475569 !important;
-    border-radius: 12px !important;
-    padding: 12px !important;
+  #detailModal .modal-box section,
+  #detailModal .modal-box article {
+    background-color: #1e293b !important;
+    border-color: #475569 !important;
   }
   #detailModal .modal-box a[href*="spse.inaproc.id"] {
     display: inline-block;
@@ -284,7 +295,7 @@
     text-decoration: none !important;
   }
 
-  .ews-upgrade-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+  .ews-upgrade-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; background: transparent !important; }
   .ews-matrix-card { background: #1e293b !important; border: 1px solid #475569 !important; border-radius: 14px; overflow: hidden; }
   .ews-matrix-head { background: #7f1d1d !important; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .ews-matrix-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px; }
@@ -317,7 +328,6 @@
     background: #7f1d1d !important;
     border: 1px solid #f87171 !important;
     color: #ffffff !important;
-    cursor: pointer;
   }
 </style>
 </head>
@@ -854,6 +864,7 @@
 
 
 
+
 <script id="ews-matrix-regulatory-upgrade">
 (function() {
   const aiSessionCache = new Map();
@@ -927,7 +938,7 @@
       hypoEl.innerHTML = cached.hipotesis.map(x => `<li>${x}</li>`).join('');
       legalEl.innerHTML = cached.hukum.map(x => `<li>${x}</li>`).join('');
       actionEl.innerHTML = cached.tindakLanjut.map(x => `<li>${x}</li>`).join('');
-      badgeEl.textContent = '✨ Smart Audit Engine';
+      badgeEl.textContent = cached.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Smart Audit Engine';
       return;
     }
 
@@ -950,7 +961,7 @@
         hypoEl.innerHTML = data.hipotesis.map(x => `<li>${x}</li>`).join('');
         legalEl.innerHTML = data.hukum.map(x => `<li>${x}</li>`).join('');
         actionEl.innerHTML = data.tindakLanjut.map(x => `<li>${x}</li>`).join('');
-        badgeEl.textContent = '✨ Smart Audit Engine';
+        badgeEl.textContent = data.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Smart Audit Engine';
       }
     } catch (err) {
       hypoEl.innerHTML = `<li>Gagal memuat analisis (${err.message}).</li>`;
@@ -989,7 +1000,7 @@
       <div class="ews-matrix-card">
         <div class="ews-matrix-head">
           <span style="font-weight:800;font-size:12px;">MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H)</span>
-          <span id="aiEngineBadge" style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">⏳ Menganalisis Paket...</span>
+          <span id="aiEngineBadge" style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">⏳ Menganalisis Paket dengan AI...</span>
         </div>
         <div class="ews-matrix-grid">
           ${ev.cols.map(c => `

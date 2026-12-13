@@ -225,21 +225,35 @@
 
 
 
+
 <style id="ews-genz-theme">
   html, body {
     background-color: #070b14 !important;
     color: #f8fafc !important;
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif !important;
   }
-  header, nav, main, section, article, aside, footer,
+
+  /* Paksa seluruh header, hero, topbar, dan kontainer berlatar gelap (menimpa background/background-image putih) */
+  header, nav, .header, .topbar, .hero, .hero-banner, .banner,
+  main, section, article, aside, footer,
   .container, .status-strip, .exec-banner, .kpi-card, .panel, .card, .box, .modal-box {
+    background: #0f172a !important;
     background-color: #0f172a !important;
+    background-image: none !important;
     color: #f8fafc !important;
     border-color: #334155 !important;
   }
-  body *:not(button):not(.b-high):not(.b-med):not(.b-low):not(.satire-pill):not(a) {
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+    border-bottom: 2px solid #38bdf8 !important;
+  }
+
+  /* Paksa semua teks kecuali badge status dan tombol terbaca putih terang */
+  body *:not(button):not(.b-high):not(.b-med):not(.b-low):not(.satire-pill):not(a):not(.qris-light-card):not(.qris-light-card *) {
     color: #f8fafc !important;
   }
+
   table, thead, tbody, tr, th, td {
     background-color: #0f172a !important;
     border-color: #334155 !important;
@@ -251,6 +265,7 @@
   tbody tr:hover, tbody tr:hover td {
     background-color: #1e293b !important;
   }
+
   a { color: #38bdf8 !important; font-weight: 700 !important; text-decoration: none !important; }
   a:hover { text-decoration: underline !important; }
   input, select, textarea {
@@ -262,15 +277,43 @@
     background-color: #2563eb !important;
     color: #ffffff !important;
     border: 1px solid #60a5fa !important;
+    cursor: pointer;
   }
 
   .b-high { background: #991b1b !important; color: #ffffff !important; border: 1px solid #f87171 !important; }
   .b-med  { background: #92400e !important; color: #ffffff !important; border: 1px solid #fbbf24 !important; }
   .b-low  { background: #065f46 !important; color: #ffffff !important; border: 1px solid #34d399 !important; }
 
+  /* Kartu Perbandingan Nilai Terawasi vs Kesejahteraan Dev */
+  .ews-value-gap-banner {
+    max-width: 1280px;
+    margin: 14px auto;
+    padding: 16px 20px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #1e1b4b 0%, #0f172a 55%, #450a0a 100%) !important;
+    border: 1px solid #6366f1 !important;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .ews-qris-btn {
+    background: linear-gradient(90deg, #dc2626, #b91c1c) !important;
+    color: #ffffff !important;
+    border: 1px solid #fca5a5 !important;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 12.5px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
+  }
+
+  /* Modal Detail Paket */
   #detailModal { background: rgba(2, 6, 23, 0.88) !important; }
   #detailModal .modal-box {
-    max-width: 860px !important;
+    max-width: 880px !important;
     max-height: 90vh;
     overflow-y: auto;
     background: #0f172a !important;
@@ -328,6 +371,50 @@
     background: #7f1d1d !important;
     border: 1px solid #f87171 !important;
     color: #ffffff !important;
+    cursor: pointer;
+  }
+
+  /* Modal QRIS Apresiasi */
+  #qrisModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(2, 6, 23, 0.9);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .qris-modal-box {
+    max-width: 420px;
+    width: 100%;
+    background: #0f172a !important;
+    border: 2px solid #38bdf8 !important;
+    border-radius: 18px;
+    padding: 22px;
+    text-align: center;
+  }
+  .qris-light-card {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px auto;
+    display: inline-block;
+  }
+  .qris-light-card * {
+    color: #0f172a !important;
+  }
+
+  @media print {
+    body * { visibility: hidden !important; }
+    #detailModal, #detailModal * {
+      visibility: visible !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    #detailModal { position: absolute !important; inset: 0 !important; }
+    #detailModal button, .ews-sharp-satire { display: none !important; }
   }
 </style>
 </head>
@@ -865,9 +952,22 @@
 
 
 
+
 <script id="ews-matrix-regulatory-upgrade">
 (function() {
   const aiSessionCache = new Map();
+  // Payload resmi QRIS SEO Digital Agency (NMID: ID1026592989895 - Kab. Cianjur)
+  const QRIS_PAYLOAD = "00020101021126610016ID.CO.SHOPEE.WWW01189360091800265929890208265929890303UMI51440014ID.CO.QRIS.WWW0215ID10265929898950303UMI5204731153033605802ID5918SEO Digital Agency6007CIANJUR61054321162070703A0163042C24";
+
+  // 1. Paksa semua elemen di bagian atas halaman yang punya inline style putih menjadi gelap
+  document.querySelectorAll('header, header *, [style*="background"], [style*="linear-gradient"]').forEach(el => {
+    const st = (el.getAttribute('style') || '').toLowerCase();
+    if (st.includes('#fff') || st.includes('255, 255, 255') || st.includes('white') || st.includes('#f8fafc') || st.includes('#f1f5f9')) {
+      el.style.background = '#0f172a';
+      el.style.backgroundColor = '#0f172a';
+      el.style.color = '#f8fafc';
+    }
+  });
 
   function getValidSpseUrl(kode, pkg) {
     const isNonTender = pkg && /non-tender|pl/i.test(String(pkg.jenis || ''));
@@ -968,6 +1068,39 @@
     }
   }
 
+  function openQrisModal() {
+    let qModal = document.getElementById('qrisModal');
+    if (!qModal) {
+      qModal = document.createElement('div');
+      qModal.id = 'qrisModal';
+      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(QRIS_PAYLOAD)}`;
+      qModal.innerHTML = `
+        <div class="qris-modal-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:800;font-size:14px;color:#38bdf8 !important;">☕ Dukungan Server, Token AI &amp; Kesejahteraan Dev</span>
+            <button id="closeQrisBtn" style="padding:4px 10px;border-radius:8px;font-weight:700;">✕</button>
+          </div>
+          <p style="font-size:12px;color:#cbd5e1 !important;margin:0 0 8px;">
+            Sistem ini mengawal miliaran rupiah anggaran pengadaan secara 24/7. Pindai QRIS di bawah untuk apresiasi operasional &amp; kopi lembur pembuat sistem:
+          </p>
+          <div class="qris-light-card">
+            <div style="font-weight:800;font-size:14px;">SEO Digital Agency</div>
+            <div style="font-size:11px;color:#475569 !important;margin-bottom:8px;">NMID: ID1026592989895 • Kab. Cianjur</div>
+            <img src="${qrImgUrl}" alt="QRIS SEO Digital Agency" style="width:220px;height:220px;display:block;margin:0 auto;border-radius:8px;" />
+            <div style="font-size:10.5px;color:#334155 !important;margin-top:8px;font-weight:600;">Mendukung semua Mobile Banking &amp; E-Wallet (QRIS)</div>
+          </div>
+          <div style="font-size:11.5px;color:#fca5a5 !important;font-weight:600;">
+            "Terima kasih sudah peduli pada nasib yang merancang sistem pengawasan ini."
+          </div>
+        </div>
+      `;
+      document.body.appendChild(qModal);
+      qModal.querySelector('#closeQrisBtn').onclick = () => { qModal.style.display = 'none'; };
+      qModal.onclick = (e) => { if (e.target === qModal) qModal.style.display = 'none'; };
+    }
+    qModal.style.display = 'flex';
+  }
+
   function renderUpgradePanel(modalBox) {
     if (!modalBox) return;
     const textContent = modalBox.innerText || '';
@@ -997,6 +1130,10 @@
     const wrap = document.createElement('div');
     wrap.className = 'ews-upgrade-wrap';
     wrap.innerHTML = `
+      <div style="display:flex;justify-content:flex-end;gap:8px;background:transparent !important;">
+        <button id="printAuditBtn" style="padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;">🖨️ Cetak Kertas Kerja Reviu PPK / APIP</button>
+      </div>
+
       <div class="ews-matrix-card">
         <div class="ews-matrix-head">
           <span style="font-weight:800;font-size:12px;">MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H)</span>
@@ -1030,12 +1167,37 @@
       </div>
 
       <div class="ews-sharp-satire">
-        <div style="font-weight:800;color:#fca5a5 !important;margin-bottom:4px;">⚠️ TEMUAN ANOMALI KESEJAHTERAAN PEMBUAT SISTEM (STATUS: TIDAK ADA KENAIKAN)</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;background:transparent !important;">
+          <span style="font-weight:800;color:#fca5a5 !important;">⚠️ TEMUAN ANOMALI KESEJAHTERAAN PEMBUAT SISTEM (STATUS: RP 0 / BELUM NAIK)</span>
+          <button id="modalQrisBtn" class="ews-qris-btn">☕ Kirim Apresiasi via QRIS</button>
+        </div>
         <div>Anggaran konstruksi dan konsultansi di atas diawasi ketat sampai ke satuan rupiah terakhir lewat sistem otomatis ini. <b>Ironisnya, gaji dan honorarium perancang sistemnya masih jalan di tempat tanpa penyesuaian</b>—padahal sistem ini bekerja 24 jam menjaga akuntabilitas dinas.</div>
       </div>
     `;
     modalBox.appendChild(wrap);
+    wrap.querySelector('#printAuditBtn').onclick = () => window.print();
+    wrap.querySelector('#modalQrisBtn').onclick = openQrisModal;
     loadAiAudit(pkg, ev, wrap);
+  }
+
+  // Banner Perbandingan Nilai Terawasi vs Anggaran Developer + Tombol QRIS
+  const mainEl = document.querySelector('main.container') || document.querySelector('main') || document.body;
+  if (mainEl && !document.getElementById('ewsValueGapBanner')) {
+    const gapBanner = document.createElement('div');
+    gapBanner.id = 'ewsValueGapBanner';
+    gapBanner.className = 'ews-value-gap-banner';
+    gapBanner.innerHTML = `
+      <div>
+        <div style="font-size:11px;font-weight:800;color:#38bdf8 !important;letter-spacing:0.5px;">EXECUTIVE BRIEF &amp; RASIO OPERASIONAL SISTEM</div>
+        <div style="font-size:13px;margin-top:3px;">
+          <b>Anggaran Pengadaan Terawasi:</b> Miliaran Rupiah Real-Time &nbsp;|&nbsp;
+          <span style="color:#fca5a5 !important;font-weight:700;">Anggaran Pemeliharaan &amp; Kesejahteraan Developer: Rp 0 (Menunggu Apresiasi Pimpinan)</span>
+        </div>
+      </div>
+      <button id="bannerQrisBtn" class="ews-qris-btn">☕ Apresiasi &amp; Kopi Server (QRIS)</button>
+    `;
+    mainEl.insertBefore(gapBanner, mainEl.firstChild);
+    gapBanner.querySelector('#bannerQrisBtn').onclick = openQrisModal;
   }
 
   const statusLeft = document.querySelector('.status-left');
@@ -1043,20 +1205,22 @@
     const chip = document.createElement('span');
     chip.id = 'satireChip';
     chip.className = 'satire-pill';
-    chip.textContent = '⚠️ Sistem: Real-Time • Gaji Pembuatnya: Masih Segitu-gitu Aja';
+    chip.textContent = '⚠️ Sistem: Real-Time 24/7 • Gaji Pembuatnya: Masih Segitu-gitu Aja (Klik Apresiasi)';
+    chip.onclick = openQrisModal;
     statusLeft.appendChild(chip);
   }
 
-  const mainEl = document.querySelector('main.container') || document.body;
   if (!document.getElementById('ewsSatireFooter')) {
     const footer = document.createElement('footer');
     footer.id = 'ewsSatireFooter';
-    footer.style.cssText = 'max-width:1280px;margin:24px auto 32px;padding:14px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;';
+    footer.style.cssText = 'max-width:1280px;margin:24px auto 32px;padding:14px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;font-size:12px;';
     footer.innerHTML = `
       <span>🛡️ <b>EWS Pengadaan Dinas PUTR Kab. Cianjur</b></span>
       <span style="color:#fca5a5 !important;font-weight:600;">"Miliaran anggaran proyek diawasi ketat sampai ke rupiah terakhir, tapi gaji yang bikin sistemnya masih belum naik juga."</span>
+      <button id="footerQrisBtn" class="ews-qris-btn">☕ QRIS SEO Digital Agency</button>
     `;
     mainEl.appendChild(footer);
+    footer.querySelector('#footerQrisBtn').onclick = openQrisModal;
   }
 
   document.addEventListener('click', function(e) {

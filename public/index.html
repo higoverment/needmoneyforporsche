@@ -1102,44 +1102,43 @@
   }
 })();
 </script>
+
 <script id="ews-subtle-satire">
 (function() {
   const st = document.createElement('style');
   st.textContent = `
     .satire-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 4px 12px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(99,102,241,0.18), rgba(244,63,94,0.18));
-      border: 1px solid rgba(244,63,94,0.42);
-      color: #fda4af;
+      background: linear-gradient(135deg, rgba(251,191,36,0.16), rgba(244,63,94,0.16));
+      border: 1px solid rgba(251,191,36,0.45);
+      color: #fde68a;
       cursor: pointer;
       transition: all 0.2s ease;
       user-select: none;
     }
     .satire-pill:hover {
-      border-color: #38bdf8;
-      color: #7dd3fc;
-      box-shadow: 0 0 14px rgba(56,189,248,0.28);
+      border-color: #fbbf24;
+      background: rgba(251,191,36,0.25);
     }
     #ewsSatireToast {
       position: fixed;
       bottom: 24px;
       right: 24px;
       z-index: 99999;
-      max-width: 360px;
-      background: rgba(15, 23, 42, 0.92);
+      max-width: 380px;
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(244, 63, 94, 0.5);
-      border-left: 4px solid #f43f5e;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      border-left: 4px solid #fbbf24;
       color: #f8fafc;
-      padding: 14px 16px;
+      padding: 15px 18px;
       border-radius: 14px;
       box-shadow: 0 20px 45px rgba(0,0,0,0.65);
-      font-size: 12.5px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.55;
       transform: translateY(120%);
       opacity: 0;
       transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
@@ -1152,31 +1151,28 @@
     .ews-dev-footer {
       max-width: 1280px;
       margin: 26px auto 34px;
-      padding: 12px 18px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(148, 163, 184, 0.14);
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: #64748b;
+      font-size: 12px;
+      color: #94a3b8;
     }
-    .ews-dev-footer span.hl { color: #94a3b8; }
   `;
   document.head.appendChild(st);
 
-  // Toast popup ala cyber-audit
   const toast = document.createElement('div');
   toast.id = 'ewsSatireToast';
   toast.innerHTML = `
-    <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#fda4af;font-weight:700;margin-bottom:4px;">
-      🚨 ANOMALI TERDETEKSI • KOLOM GAJI
+    <div style="font-size:11.5px;color:#fde68a;font-weight:800;margin-bottom:4px;">
+      💡 CATATAN PENGELOLA SISTEM
     </div>
-    <div>Sistem berhasil mengamankan efisiensi miliaran rupiah, namun <b>Take-Home Pay Developer</b> terdeteksi stagnan di versi rilis awal (<code>HTTP 402 Payment Required</code>).</div>
+    <div>Efisiensi anggaran proyek berhasil dipantau secara otomatis setiap hari. Tinggal menunggu kebijakan penyesuaian kesejahteraan bagi yang merancang sistemnya.</div>
   `;
   document.body.appendChild(toast);
 
@@ -1184,38 +1180,33 @@
   function triggerSatireToast() {
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 5200);
   }
 
-  // 1. Pill status ala devops di status-strip
   const statusLeft = document.querySelector('.status-left');
   if (statusLeft && !document.getElementById('satireChip')) {
     const chip = document.createElement('span');
     chip.id = 'satireChip';
     chip.className = 'satire-pill';
-    chip.textContent = 'SYS: 99.9% • SALARY: 404';
-    chip.title = 'Klik untuk diagnosa anomali anggaran pribadi';
+    chip.textContent = '📌 Sistem: Optimal • Gaji Pembuatnya: Masih Segitu-gitu Aja';
     chip.onclick = triggerSatireToast;
     statusLeft.appendChild(chip);
   }
 
-  // 2. Kaitkan klik halus pada sub-label efisiensi KPI
   const efEl = document.getElementById('kpiEfisiensi');
   if (efEl) {
     efEl.style.cursor = 'pointer';
-    efEl.title = 'Efisiensi negara terjaga, efisiensi dompet developer maksimal';
     efEl.addEventListener('click', triggerSatireToast);
   }
 
-  // 3. Footer minimalis gaya terminal dev-log
   const mainEl = document.querySelector('main.container') || document.body;
   if (!document.getElementById('ewsSatireFooter')) {
     const footer = document.createElement('footer');
     footer.id = 'ewsSatireFooter';
     footer.className = 'ews-dev-footer';
     footer.innerHTML = `
-      <span class="hl">// EWS-PUTR CIANJUR v2.6 — Real-time SPSE Anomaly Engine</span>
-      <span>Engineered to audit billion-rupiah contracts on a kopi-sachet budget.</span>
+      <span>🛡️ <b>EWS Pengadaan Dinas PUTR Kab. Cianjur</b></span>
+      <span style="color:#fde68a;">"Menjaga miliaran anggaran daerah tetap akuntabel, semoga kesejahteraan pembuat sistemnya ikut terkawal."</span>
     `;
     mainEl.appendChild(footer);
   }

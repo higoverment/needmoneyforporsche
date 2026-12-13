@@ -8,8 +8,14 @@ from playwright.sync_api import sync_playwright
 
 PUTR_SATKER_EXACT = [
     "dinas pekerjaan umum dan tata ruang",
-    "pekerjaan umum dan tata ruang",
     "dinas putr",
+    "pekerjaan umum dan tata ruang",
+    "dputr",
+    "uptd wilayah",
+    "bidang bina marga",
+    "bidang sumber daya air",
+    "bidang tata ruang",
+    "bidang penataan bangunan"
 ]
 
 NON_PUTR_HINTS = [
@@ -23,11 +29,12 @@ NON_PUTR_HINTS = [
 ]
 
 PUTR_WORK_HINTS = [
-    "jalan", "jembatan", "ruas", "hotmix", "aspal", "rekonstruksi",
-    "preservasi", "tpt", "talud", "bronjong", "irigasi", "bendung",
-    "embung", "sungai", "tanggul", "air baku", "spam", "drainase",
-    "tata ruang", "rdtr", "rtrw", "bina marga", "cipta karya",
-    "sumber daya air", "pengairan", "pekerjaan umum", "putr"
+    "jalan", "jembatan", "irigasi", "drainase", "talud", "tpt", "tembok penahan",
+    "sungai", "bendung", "embung", "saluran", "tata ruang", "rdtr", "rtrw",
+    "aspal", "hotmix", "beton", "rigid", "peningkatan", "rehabilitasi", "pemeliharaan",
+    "rekonstruksi", "preservasi", "trotoar", "gorong-gorong", "box culvert", "bronjong",
+    "gedung", "bangunan", "kantor", "pengawasan", "perencanaan", "ded", "konsultan",
+    "air bersih", "spam", "sanitasi", "ipal", "spald", "sempadan", "kawasan"
 ]
 
 MONTH_MAP = {
@@ -238,7 +245,7 @@ def scrape_spse_fast(years=("2025", "2026")):
                         try:
                             search_box = page.locator("input[type='search']").first
                             if search_box.count() > 0:
-                                for kw in ["Pekerjaan Umum", "PUTR", "Jalan", "Irigasi", "Jembatan", "Tata Ruang", "RDTR", "Drainase", "Talud", "TPT"]:
+                                for kw in ["Pekerjaan Umum", "PUTR", "Jalan", "Irigasi", "Jembatan", "Tata Ruang", "RDTR", "Drainase", "Talud", "TPT", "Rehabilitasi", "Peningkatan", "Pemeliharaan", "Pengawasan", "Perencanaan", "Saluran", "Gedung", "Bendung"]:
                                     search_box.fill(kw)
                                     page.wait_for_timeout(1200)
                         except Exception:

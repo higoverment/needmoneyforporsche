@@ -333,6 +333,19 @@ existing["updatedAt"] = datetime.now(wib).isoformat()
 
 if collected:
     existing["source"] = "SPSE INAPROC Kabupaten Cianjur (TA 2025–2026) — Khusus Dinas PUTR"
+# ews_merge_guard: gabungkan paket lama & baru agar jumlah paket tidak menyusut saat SPSE timeout
+try:
+    if json_path.exists():
+        old_payload = json.loads(json_path.read_text(encoding="utf-8"))
+        old_items = old_payload.get("items", []) if isinstance(old_payload, dict) else []
+        merged_map = {str(x.get("kode")): x for x in old_items if x.get("kode")}
+        for x in collected:
+            if x.get("kode"):
+                merged_map[str(x.get("kode"))] = x
+        collected = list(merged_map.values())
+except Exception as _merge_err:
+    print("Peringatan merge:", _merge_err)
+
     existing["items"] = collected
     print(f"Total paket asli PUTR (TA 2025 & 2026) tersimpan: {len(collected)}")
 else:

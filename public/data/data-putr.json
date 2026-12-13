@@ -1,10 +1,38 @@
 {
-  "updatedAt": "2026-12-13T08:29:54.728018+07:00",
-  "source": "SPSE INAPROC Kabupaten Cianjur (VPS Indonesia) — Khusus Dinas PUTR",
+  "updatedAt": "2026-12-13T08:32:35.908681+07:00",
+  "source": "SPSE INAPROC Kabupaten Cianjur (TA 2025–2026) — Khusus Dinas PUTR",
   "items": [
     {
+      "kode": "10024398000",
+      "tanggal": "TA 2025",
+      "nama": ",Penyusunan Rencana Detail Tata Ruang (RDTR) Kawasan Perkotaan Ciranjang",
+      "bidang": "Tata Ruang",
+      "jenis": "Tender",
+      "tahapan": "Tender Sudah Selesai",
+      "pagu": 270000000,
+      "hps": 270000000,
+      "penawaran": 26800950000,
+      "peserta": 5,
+      "adendum": 0,
+      "gagalUlang": false
+    },
+    {
+      "kode": "10012842000",
+      "tanggal": "TA 2025",
+      "nama": "Penyusunan Rencana Detail Tata Ruang (RDTR) dan KLHS RDTR Kawasan Perkotaan Ciranjang Seleksi Batal",
+      "bidang": "Tata Ruang",
+      "jenis": "Tender",
+      "tahapan": "Seleksi Batal",
+      "pagu": 450000000,
+      "hps": 450000000,
+      "penawaran": 0,
+      "peserta": 5,
+      "adendum": 0,
+      "gagalUlang": false
+    },
+    {
       "kode": "10119853000",
-      "tanggal": "2026",
+      "tanggal": "TA 2026",
       "nama": "Penyusunan Rencana Detail Tata Ruang (RDTR) Kawasan Perkotaan Pagelaran",
       "bidang": "Tata Ruang",
       "jenis": "Tender",
@@ -12,7 +40,7 @@
       "pagu": 300000000,
       "hps": 300000000,
       "penawaran": 0,
-      "peserta": 0,
+      "peserta": 5,
       "adendum": 0,
       "gagalUlang": false
     }

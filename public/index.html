@@ -951,5 +951,20 @@
 })();
 </script>
 
+<script id="ews-spse-link-fixer">
+document.addEventListener('click', function(e) {
+  const a = e.target.closest('a[href*="spse.inaproc.id"]');
+  if (!a) return;
+  const m = a.href.match(/cianjurkab\/(?:lelang|pl|nontender)\/(\d+)/);
+  if (!m) return;
+  const kode = m[1];
+  const items = window.__PUTR_ITEMS__ || [];
+  const pkg = items.find(x => String(x.kode) === kode);
+  const isNonTender = pkg && /non-tender|pl/i.test(String(pkg.jenis || ''));
+  if (isNonTender) {
+    a.href = `https://spse.inaproc.id/cianjurkab/pl/${kode}/pengumumanpl`;
+  }
+}, true);
+</script>
 </body>
 </html>

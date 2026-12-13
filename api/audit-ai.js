@@ -103,7 +103,6 @@ export default async function handler(req, res) {
     return res.status(200).json(aiCache.get(cacheKey));
   }
 
-  // Membaca GEMINI_API_KEY yang sudah Anda simpan di Environment Variables Vercel
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     const localRes = buildLocalAudit(pkg, metrics);

@@ -223,6 +223,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
 
+
 <style id="ews-genz-theme">
   body {
     background: #070b14 !important;
@@ -852,6 +853,7 @@
 
 
 
+
 <script id="ews-matrix-regulatory-upgrade">
 (function() {
   const aiSessionCache = new Map();
@@ -925,7 +927,7 @@
       hypoEl.innerHTML = cached.hipotesis.map(x => `<li>${x}</li>`).join('');
       legalEl.innerHTML = cached.hukum.map(x => `<li>${x}</li>`).join('');
       actionEl.innerHTML = cached.tindakLanjut.map(x => `<li>${x}</li>`).join('');
-      badgeEl.textContent = cached.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Analisis Otomatis';
+      badgeEl.textContent = '✨ Smart Audit Engine';
       return;
     }
 
@@ -948,10 +950,10 @@
         hypoEl.innerHTML = data.hipotesis.map(x => `<li>${x}</li>`).join('');
         legalEl.innerHTML = data.hukum.map(x => `<li>${x}</li>`).join('');
         actionEl.innerHTML = data.tindakLanjut.map(x => `<li>${x}</li>`).join('');
-        badgeEl.textContent = data.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Analisis Otomatis';
+        badgeEl.textContent = '✨ Smart Audit Engine';
       }
     } catch (err) {
-      hypoEl.innerHTML = `<li>Gagal terhubung ke layanan AI (${err.message}). Periksa koneksi atau variabel GEMINI_API_KEY di Vercel.</li>`;
+      hypoEl.innerHTML = `<li>Gagal memuat analisis (${err.message}).</li>`;
     }
   }
 
@@ -987,7 +989,7 @@
       <div class="ews-matrix-card">
         <div class="ews-matrix-head">
           <span style="font-weight:800;font-size:12px;">MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H)</span>
-          <span id="aiEngineBadge" style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">⏳ Menganalisis Paket dengan AI...</span>
+          <span id="aiEngineBadge" style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">⏳ Menganalisis Paket...</span>
         </div>
         <div class="ews-matrix-grid">
           ${ev.cols.map(c => `
@@ -1002,18 +1004,18 @@
       </div>
 
       <div class="ews-hypo-box">
-        <h4 style="margin:0 0 6px;color:#d8b4fe !important;">Hipotesis Analitis &amp; Indikasi Risiko Paket (AI)</h4>
-        <ul id="aiHypoList"><li>Sedang menyusun hipotesis spesifik berdasarkan parameter paket ${kode}...</li></ul>
+        <h4 style="margin:0 0 6px;color:#d8b4fe !important;">Hipotesis Analitis &amp; Indikasi Risiko Paket</h4>
+        <ul id="aiHypoList"><li>Menyusun hipotesis spesifik berdasarkan parameter paket ${kode}...</li></ul>
       </div>
 
       <div class="ews-legal-box">
-        <h4 style="margin:0 0 6px;color:#38bdf8 !important;">Landasan Hukum Kontekstual (AI Regulatory Reasoning)</h4>
-        <ul id="aiLegalList"><li>Sedang memetakan pasal dan regulasi pengadaan yang relevan untuk paket ini...</li></ul>
+        <h4 style="margin:0 0 6px;color:#38bdf8 !important;">Landasan Hukum Kontekstual (Dynamic Regulatory Mapping)</h4>
+        <ul id="aiLegalList"><li>Memetakan pasal dan regulasi pengadaan yang relevan untuk paket ini...</li></ul>
       </div>
 
       <div class="ews-action-box">
         <h4 style="margin:0 0 6px;color:#fbbf24 !important;">Rekomendasi Tindak Lanjut Pengawasan (PPK / Pokja / APIP)</h4>
-        <ul id="aiActionList"><li>Sedang merumuskan langkah tindak lanjut pengawasan...</li></ul>
+        <ul id="aiActionList"><li>Merumuskan langkah tindak lanjut pengawasan...</li></ul>
       </div>
 
       <div class="ews-sharp-satire">

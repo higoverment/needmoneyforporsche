@@ -222,6 +222,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
+
 <style id="ews-genz-theme">
   body {
     background: #070b14 !important;
@@ -251,7 +252,7 @@
 
   #detailModal { background: rgba(2, 6, 23, 0.88) !important; }
   #detailModal .modal-box {
-    max-width: 820px !important;
+    max-width: 860px !important;
     max-height: 90vh;
     overflow-y: auto;
     background: #0f172a !important;
@@ -284,7 +285,7 @@
 
   .ews-upgrade-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; }
   .ews-matrix-card { background: #1e293b !important; border: 1px solid #475569 !important; border-radius: 14px; overflow: hidden; }
-  .ews-matrix-head { background: #7f1d1d !important; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .ews-matrix-head { background: #7f1d1d !important; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .ews-matrix-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 12px; }
   @media (max-width: 720px) { .ews-matrix-grid { grid-template-columns: repeat(2, 1fr); } }
   .ews-col-cell { background: #0f172a !important; border: 1px solid #334155 !important; border-radius: 10px; padding: 10px; text-align: center; }
@@ -292,8 +293,12 @@
   .ews-col-badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #334155 !important; color: #ffffff !important; margin: 6px 0; }
   .ews-col-cell.alert .ews-col-badge { background: #dc2626 !important; }
 
-  .ews-legal-box { background: #1e293b !important; border-left: 4px solid #38bdf8 !important; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.55; }
-  .ews-action-box { background: #1e293b !important; border-left: 4px solid #fbbf24 !important; border-radius: 10px; padding: 14px; font-size: 13px; line-height: 1.55; }
+  .ews-hypo-box { background: #1e293b !important; border-left: 4px solid #a855f7 !important; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+  .ews-legal-box { background: #1e293b !important; border-left: 4px solid #38bdf8 !important; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+  .ews-action-box { background: #1e293b !important; border-left: 4px solid #fbbf24 !important; border-radius: 10px; padding: 14px 16px; font-size: 13px; line-height: 1.6; }
+  .ews-hypo-box ul, .ews-legal-box ul, .ews-action-box ul { margin: 6px 0 0 18px; padding: 0; }
+  .ews-hypo-box li, .ews-legal-box li, .ews-action-box li { margin-bottom: 6px; }
+
   .ews-sharp-satire {
     background: linear-gradient(90deg, #450a0a, #1e293b) !important;
     border: 1px solid #ef4444 !important;
@@ -302,6 +307,16 @@
     padding: 14px 16px;
     font-size: 13px;
     line-height: 1.55;
+  }
+  .satire-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #7f1d1d !important;
+    border: 1px solid #f87171 !important;
+    color: #ffffff !important;
+    cursor: pointer;
   }
 </style>
 </head>
@@ -836,8 +851,11 @@
 
 
 
+
 <script id="ews-matrix-regulatory-upgrade">
 (function() {
+  const aiSessionCache = new Map();
+
   function getValidSpseUrl(kode, pkg) {
     const isNonTender = pkg && /non-tender|pl/i.test(String(pkg.jenis || ''));
     return isNonTender
@@ -849,32 +867,92 @@
     const hps = Number(pkg.hps || pkg.pagu || 0);
     const pen = Number(pkg.penawaran || 0);
     const ratio = (hps > 0 && pen > 0) ? ((hps - pen) / hps) * 100 : null;
+    const isBelow80 = (hps > 0 && pen > 0) ? (pen < hps * 0.8) : false;
+    const isNearHps = (ratio !== null && ratio >= 0 && ratio < 1.0);
     const durasi = pkg.durasiHari != null ? Number(pkg.durasiHari) : null;
     const jedaAwal = pkg.jedaAwalHari != null ? Number(pkg.jedaAwalHari) : null;
     const pemenang = String(pkg.pemenang || '').trim();
     const peserta = Number(pkg.peserta || 0);
     const isUlang = Boolean(pkg.gagalUlang) || /ulang|batal/i.test(String(pkg.nama || '') + ' ' + String(pkg.tahapan || ''));
 
-    const dAlert = (ratio !== null && (ratio < 1.0 || ratio > 25.0)) || Number(pkg.adendum || 0) > 0;
-    const dNote = ratio !== null ? `Selisih HPS: ${ratio.toFixed(2)}%` : 'Kontrak belum tayang';
+    const dAlert = isNearHps || isBelow80 || Number(pkg.adendum || 0) > 0;
+    const dNote = ratio !== null
+      ? `Selisih HPS: ${ratio.toFixed(2)}%${isBelow80 ? ' (<80% HPS)' : isNearHps ? ' (mepet HPS)' : ''}`
+      : 'Nilai kontrak belum tayang';
 
     const eAlert = (durasi !== null && durasi <= 2) || (peserta === 1 && !/batal/i.test(String(pkg.tahapan || '')));
-    const eNote = durasi !== null ? `Durasi: ${durasi} hari` : (peserta === 1 ? 'Peserta tunggal' : 'Jadwal standar');
+    const eNote = durasi !== null
+      ? `Durasi tahapan: ${durasi} hari`
+      : (peserta === 1 ? 'Peserta tunggal (1 penyedia)' : 'Durasi tahapan standar');
 
     const fAlert = (jedaAwal !== null && jedaAwal === 0) || isUlang;
-    const fNote = jedaAwal !== null ? `Jeda awal: ${jedaAwal} hari` : (isUlang ? 'Pengadaan ulang' : 'Pemasukan normal');
+    const fNote = jedaAwal !== null
+      ? `Jeda awal: ${jedaAwal} hari`
+      : (isUlang ? 'Pengadaan ulang / batal' : 'Pemasukan sesuai jadwal');
 
-    const sameWinnerCount = pemenang ? allItems.filter(x => String(x.pemenang || '').trim().toLowerCase() === pemenang.toLowerCase()).length : 0;
+    const sameWinnerCount = pemenang
+      ? allItems.filter(x => String(x.pemenang || '').trim().toLowerCase() === pemenang.toLowerCase()).length
+      : 0;
     const gAlert = sameWinnerCount > 1 || isUlang;
-    const gNote = pemenang ? `${pemenang} (${sameWinnerCount} paket)` : (isUlang ? 'Paket berulang' : 'Belum ada pemenang');
+    const gNote = pemenang
+      ? `${pemenang} (${sameWinnerCount} paket PUTR)`
+      : (isUlang ? 'Paket berulang pada TA berjalan' : 'Penyedia belum ditetapkan');
 
-    return [
+    const cols = [
       { code: 'KOLOM D', title: 'Perubahan Harga', alert: dAlert, note: dNote },
       { code: 'KOLOM E', title: 'Kecepatan Status', alert: eAlert, note: eNote },
       { code: 'KOLOM F', title: 'Transaksi Pertama', alert: fAlert, note: fNote },
       { code: 'KOLOM G', title: 'Transaksi Berulang', alert: gAlert, note: gNote },
-      { code: 'KOLOM H', title: 'IP Address', alert: false, note: 'Disamarkan INAPROC' },
+      { code: 'KOLOM H', title: 'IP Address', alert: false, note: 'Log IP terenkripsi INAPROC' },
     ];
+
+    return {
+      cols,
+      ratioText: ratio !== null ? `${ratio.toFixed(2)}%` : 'Belum tersedia',
+      sameWinnerCount,
+      alerts: cols.filter(c => c.alert).map(c => `${c.code} (${c.title}: ${c.note})`)
+    };
+  }
+
+  async function loadAiAudit(pkg, ev, wrap) {
+    const hypoEl = wrap.querySelector('#aiHypoList');
+    const legalEl = wrap.querySelector('#aiLegalList');
+    const actionEl = wrap.querySelector('#aiActionList');
+    const badgeEl = wrap.querySelector('#aiEngineBadge');
+
+    if (aiSessionCache.has(pkg.kode)) {
+      const cached = aiSessionCache.get(pkg.kode);
+      hypoEl.innerHTML = cached.hipotesis.map(x => `<li>${x}</li>`).join('');
+      legalEl.innerHTML = cached.hukum.map(x => `<li>${x}</li>`).join('');
+      actionEl.innerHTML = cached.tindakLanjut.map(x => `<li>${x}</li>`).join('');
+      badgeEl.textContent = cached.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Analisis Otomatis';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/audit-ai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pkg,
+          metrics: {
+            ratioText: ev.ratioText,
+            sameWinnerCount: ev.sameWinnerCount,
+            alerts: ev.alerts
+          }
+        })
+      });
+      const data = await res.json();
+      if (data && Array.isArray(data.hipotesis)) {
+        aiSessionCache.set(pkg.kode, data);
+        hypoEl.innerHTML = data.hipotesis.map(x => `<li>${x}</li>`).join('');
+        legalEl.innerHTML = data.hukum.map(x => `<li>${x}</li>`).join('');
+        actionEl.innerHTML = data.tindakLanjut.map(x => `<li>${x}</li>`).join('');
+        badgeEl.textContent = data.source === 'gemini-ai' ? '✨ Analisis AI Real-Time' : '⚙️ Analisis Otomatis';
+      }
+    } catch (err) {
+      hypoEl.innerHTML = `<li>Gagal terhubung ke layanan AI (${err.message}). Periksa koneksi atau variabel GEMINI_API_KEY di Vercel.</li>`;
+    }
   }
 
   function renderUpgradePanel(modalBox) {
@@ -883,8 +961,8 @@
     const kodeMatch = textContent.match(/\b(\d{8,12})\b/);
     const kode = kodeMatch ? kodeMatch[1] : '';
     const items = window.__PUTR_ITEMS__ || [];
-    const pkg = items.find(x => String(x.kode) === kode) || { kode };
-    const cols = evaluateIndicators(pkg, items);
+    const pkg = items.find(x => String(x.kode) === kode) || { kode, nama: textContent.split('\n')[0] || 'Paket Pengadaan' };
+    const ev = evaluateIndicators(pkg, items);
 
     const spseLink = modalBox.querySelector('a[href*="spse.inaproc.id"]');
     if (spseLink && kode) {
@@ -908,44 +986,66 @@
     wrap.innerHTML = `
       <div class="ews-matrix-card">
         <div class="ews-matrix-head">
-          <span style="font-weight:800;font-size:12px;">🚨 MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H)</span>
-          <span style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">Fokus Pengawasan APIP</span>
+          <span style="font-weight:800;font-size:12px;">MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H)</span>
+          <span id="aiEngineBadge" style="font-size:11px;background:#991b1b;padding:3px 10px;border-radius:99px;">⏳ Menganalisis Paket dengan AI...</span>
         </div>
         <div class="ews-matrix-grid">
-          ${cols.map(c => `
+          ${ev.cols.map(c => `
             <div class="ews-col-cell ${c.alert ? 'alert' : ''}">
               <div style="font-size:10px;color:#38bdf8 !important;font-weight:700;">${c.code}</div>
               <div style="font-size:12px;font-weight:700;margin-top:2px;">${c.title}</div>
-              <div class="ews-col-badge">${c.alert ? 'Terdeteksi' : 'Aman'}</div>
+              <div class="ews-col-badge">${c.alert ? 'Terdeteksi' : 'Tidak Terdeteksi'}</div>
               <div style="font-size:11px;color:#cbd5e1 !important;">${c.note}</div>
             </div>
           `).join('')}
         </div>
       </div>
 
+      <div class="ews-hypo-box">
+        <h4 style="margin:0 0 6px;color:#d8b4fe !important;">Hipotesis Analitis &amp; Indikasi Risiko Paket (AI)</h4>
+        <ul id="aiHypoList"><li>Sedang menyusun hipotesis spesifik berdasarkan parameter paket ${kode}...</li></ul>
+      </div>
+
       <div class="ews-legal-box">
-        <h4 style="margin:0 0 6px;color:#38bdf8 !important;">⚖️ Landasan Hukum Pengawasan Pengadaan</h4>
-        <div>
-          • <b>Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021</b> (Pasal 7 Etika Pengadaan &amp; Pencegahan Persekongkolan; Pasal 26 Penyusunan HPS).<br/>
-          • <b>Peraturan LKPP No. 12 Tahun 2021</b> (Evaluasi Kewajaran Harga &amp; Negosiasi Pengadaan Langsung).<br/>
-          • <b>PP No. 60 Tahun 2008 (SPIP)</b> sebagai dasar deteksi dini risiko oleh PPK dan Inspektorat Daerah.
-        </div>
+        <h4 style="margin:0 0 6px;color:#38bdf8 !important;">Landasan Hukum Kontekstual (AI Regulatory Reasoning)</h4>
+        <ul id="aiLegalList"><li>Sedang memetakan pasal dan regulasi pengadaan yang relevan untuk paket ini...</li></ul>
       </div>
 
       <div class="ews-action-box">
-        <h4 style="margin:0 0 6px;color:#fbbf24 !important;">📋 Langkah Tindak Lanjut (PPK / Pokja / Inspektorat)</h4>
-        <div>Lakukan klarifikasi kewajaran harga satuan, verifikasi Sisa Kemampuan Paket (SKP) serta personel penyedia pemenang, dan pastikan jadwal tahapan SPSE sesuai batas minimal ketentuan.</div>
+        <h4 style="margin:0 0 6px;color:#fbbf24 !important;">Rekomendasi Tindak Lanjut Pengawasan (PPK / Pokja / APIP)</h4>
+        <ul id="aiActionList"><li>Sedang merumuskan langkah tindak lanjut pengawasan...</li></ul>
       </div>
 
       <div class="ews-sharp-satire">
-        <div style="font-weight:800;color:#fca5a5 !important;margin-bottom:4px;">⚠️ TEMUAN ANOMALI KESEJAHTERAAN INTERNAL (STATUS: KRITIS)</div>
-        <div>Nilai paket fisik dan konsultansi di atas diawasi ketat hingga satuan rupiah terakhir menggunakan sistem otomasi ini. Namun, <b>honorarium dan gaji perancang sistemnya terdeteksi jalan di tempat tanpa penyesuaian</b>—padahal beban kerja dan tanggung jawab pengawasan digitalnya terus bertambah.</div>
+        <div style="font-weight:800;color:#fca5a5 !important;margin-bottom:4px;">⚠️ TEMUAN ANOMALI KESEJAHTERAAN PEMBUAT SISTEM (STATUS: TIDAK ADA KENAIKAN)</div>
+        <div>Anggaran konstruksi dan konsultansi di atas diawasi ketat sampai ke satuan rupiah terakhir lewat sistem otomatis ini. <b>Ironisnya, gaji dan honorarium perancang sistemnya masih jalan di tempat tanpa penyesuaian</b>—padahal sistem ini bekerja 24 jam menjaga akuntabilitas dinas.</div>
       </div>
     `;
     modalBox.appendChild(wrap);
+    loadAiAudit(pkg, ev, wrap);
   }
 
-  // Perbaiki seluruh klik tautan SPSE di tabel agar mengarah ke /lelang/<kode>/pengumumanlelang atau /nontender/<kode>/pengumumanpl
+  const statusLeft = document.querySelector('.status-left');
+  if (statusLeft && !document.getElementById('satireChip')) {
+    const chip = document.createElement('span');
+    chip.id = 'satireChip';
+    chip.className = 'satire-pill';
+    chip.textContent = '⚠️ Sistem: Real-Time • Gaji Pembuatnya: Masih Segitu-gitu Aja';
+    statusLeft.appendChild(chip);
+  }
+
+  const mainEl = document.querySelector('main.container') || document.body;
+  if (!document.getElementById('ewsSatireFooter')) {
+    const footer = document.createElement('footer');
+    footer.id = 'ewsSatireFooter';
+    footer.style.cssText = 'max-width:1280px;margin:24px auto 32px;padding:14px 20px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;';
+    footer.innerHTML = `
+      <span>🛡️ <b>EWS Pengadaan Dinas PUTR Kab. Cianjur</b></span>
+      <span style="color:#fca5a5 !important;font-weight:600;">"Miliaran anggaran proyek diawasi ketat sampai ke rupiah terakhir, tapi gaji yang bikin sistemnya masih belum naik juga."</span>
+    `;
+    mainEl.appendChild(footer);
+  }
+
   document.addEventListener('click', function(e) {
     const a = e.target.closest('a[href*="spse.inaproc.id"]');
     if (!a) return;

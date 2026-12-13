@@ -743,5 +743,213 @@
 
     checkAuth();
   </script>
+
+<script id="ews-matrix-regulatory-upgrade">
+(function() {
+  const style = document.createElement('style');
+  style.textContent = `
+    #detailModal .modal-box {
+      max-width: 780px !important;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0f172a !important;
+      color: #f8fafc !important;
+      border: 1px solid #334155;
+      padding: 24px 28px !important;
+    }
+    #detailModal h2, #detailModal h3, #detailModal h4 { color: #f8fafc !important; }
+    .ews-upgrade-wrap { margin-top: 16px; display: flex; flex-direction: column; gap: 14px; font-family: inherit; }
+    .ews-matrix-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; }
+    .ews-matrix-head {
+      background: linear-gradient(90deg, rgba(153,27,27,0.45), rgba(30,41,59,0.9));
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+    .ews-matrix-head span { font-size: 12px; font-weight: 700; letter-spacing: 0.4px; color: #fecaca; }
+    .ews-matrix-tag { font-size: 11px; padding: 3px 10px; border-radius: 999px; border: 1px solid #f87171; color: #fca5a5; background: rgba(127,29,29,0.35); }
+    .ews-matrix-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: #334155; }
+    @media (max-width: 720px) { .ews-matrix-grid { grid-template-columns: repeat(2, 1fr); } }
+    .ews-col-cell { background: #0f172a; padding: 12px 10px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; }
+    .ews-col-cell.alert { background: rgba(127, 29, 29, 0.28); }
+    .ews-col-code { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+    .ews-col-title { font-size: 12px; font-weight: 700; color: #f1f5f9; margin: 4px 0 8px; }
+    .ews-col-badge {
+      display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700;
+      border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+    }
+    .ews-col-cell.alert .ews-col-badge { border-color: #ef4444; background: rgba(185,28,28,0.45); color: #fecaca; }
+    .ews-col-note { font-size: 10.5px; color: #94a3b8; margin-top: 7px; line-height: 1.35; }
+    .ews-col-cell.alert .ews-col-note { color: #fca5a5; }
+    .ews-legal-box {
+      background: #1e293b; border-left: 4px solid #3b82f6; border-radius: 10px; padding: 14px 16px;
+      font-size: 12.5px; line-height: 1.55; color: #e2e8f0;
+    }
+    .ews-legal-box h4 { margin: 0 0 6px; font-size: 13px; color: #93c5fd !important; }
+    .ews-action-box {
+      background: #1e293b; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 14px 16px;
+      font-size: 12.5px; line-height: 1.55; color: #e2e8f0;
+    }
+    .ews-action-box h4 { margin: 0 0 6px; font-size: 13px; color: #fcd34d !important; }
+    .ews-action-box ul { margin: 4px 0 0 18px; padding: 0; }
+    .ews-action-box li { margin-bottom: 4px; }
+  `;
+  document.head.appendChild(style);
+
+  function evaluateIndicators(pkg, allItems) {
+    const hps = Number(pkg.hps || pkg.pagu || 0);
+    const pen = Number(pkg.penawaran || 0);
+    const ratio = (hps > 0 && pen > 0) ? ((hps - pen) / hps) * 100 : null;
+    const durasi = pkg.durasiHari != null ? Number(pkg.durasiHari) : null;
+    const jedaAwal = pkg.jedaAwalHari != null ? Number(pkg.jedaAwalHari) : null;
+    const pemenang = String(pkg.pemenang || '').trim();
+    const peserta = Number(pkg.peserta || 0);
+    const isUlang = Boolean(pkg.gagalUlang) || /ulang|batal/i.test(String(pkg.nama || '') + ' ' + String(pkg.tahapan || ''));
+
+    // Kolom D: Perubahan Harga / Kewajaran Penawaran
+    const dAlert = (ratio !== null && (ratio < 1.0 || ratio > 25.0)) || Number(pkg.adendum || 0) > 0;
+    const dNote = ratio !== null
+      ? `Selisih HPS: ${ratio.toFixed(2)}% (${ratio < 1 ? 'terlalu mepet HPS' : ratio > 25 ? 'banting harga >25%' : 'wajar'})`
+      : 'Kontrak belum tayang / dalam proses';
+
+    // Kolom E: Kecepatan Status / Durasi Tahapan
+    const eAlert = (durasi !== null && durasi <= 2) || (peserta === 1 && !/batal/i.test(String(pkg.tahapan || '')));
+    const eNote = durasi !== null
+      ? `Durasi tahapan: ${durasi} hari${durasi <= 2 ? ' (sangat singkat)' : ''}`
+      : (peserta === 1 ? 'Peserta tunggal (1 penyedia)' : 'Jadwal tahapan standar');
+
+    // Kolom F: Kecepatan Transaksi Pertama
+    const fAlert = (jedaAwal !== null && jedaAwal === 0) || isUlang;
+    const fNote = jedaAwal !== null
+      ? `Jeda penawaran awal: ${jedaAwal} hari`
+      : (isUlang ? 'Riwayat tender/PL ulang terdeteksi' : 'Pemasukan sesuai jadwal SPSE');
+
+    // Kolom G: Transaksi Berulang
+    const sameWinnerCount = pemenang
+      ? allItems.filter(x => String(x.pemenang || '').trim().toLowerCase() === pemenang.toLowerCase()).length
+      : 0;
+    const gAlert = sameWinnerCount > 1 || isUlang;
+    const gNote = pemenang
+      ? `${pemenang} (${sameWinnerCount} paket PUTR)`
+      : (isUlang ? 'Pengadaan ulang pada paket sejenis' : 'Penyedia belum ditetapkan');
+
+    // Kolom H: IP Address / Afiliasi Peserta
+    const hAlert = false;
+    const hNote = 'Log IP disamarkan publik oleh INAPROC';
+
+    return {
+      cols: [
+        { code: 'KOLOM D', title: 'Perubahan Harga', alert: dAlert, note: dNote },
+        { code: 'KOLOM E', title: 'Kecepatan Status', alert: eAlert, note: eNote },
+        { code: 'KOLOM F', title: 'Kecepatan Transaksi Pertama', alert: fAlert, note: fNote },
+        { code: 'KOLOM G', title: 'Transaksi Berulang', alert: gAlert, note: gNote },
+        { code: 'KOLOM H', title: 'IP Address', alert: hAlert, note: hNote },
+      ],
+      pemenang, ratio, peserta, isUlang
+    };
+  }
+
+  function renderUpgradePanel(modalBox) {
+    if (!modalBox) return;
+    const textContent = modalBox.innerText || '';
+    const kodeMatch = textContent.match(/(\d{8,12})/);
+    const kode = kodeMatch ? kodeMatch[1] : '';
+    const items = (window.__PUTR_ITEMS__ || window.allPackages || window.items || []);
+    const pkg = items.find(x => String(x.kode) === kode) || { kode, nama: textContent.split('\n')[0] || 'Paket Pengadaan' };
+    const evalRes = evaluateIndicators(pkg, items);
+
+    let oldUpgrade = modalBox.querySelector('.ews-upgrade-wrap');
+    if (oldUpgrade) oldUpgrade.remove();
+
+    // Sembunyikan teks matriks lama yang statis jika ada agar tidak ganda
+    Array.from(modalBox.children).forEach(el => {
+      if (/MATRIKS 5 INDIKATOR|Landasan Hukum/i.test(el.innerText || '') && !el.classList.contains('ews-upgrade-wrap')) {
+        el.style.display = 'none';
+      }
+    });
+
+    const actions = [];
+    if (evalRes.cols[0].alert) {
+      actions.push('<b>Reviu Kewajaran Harga (Kolom D):</b> PPK dan Pokja Pemilihan wajib melakukan klarifikasi harga satuan timpang dan membandingkan Engineer’s Estimate (EE) sebelum menerbitkan SPPBJ.');
+    }
+    if (evalRes.cols[1].alert || evalRes.cols[2].alert) {
+      actions.push('<b>Audit Kepatuhan Jadwal SPSE (Kolom E &amp; F):</b> APIP/Inspektorat memeriksa berita acara evaluasi dan log waktu pemasukan dokumen penawaran agar memenuhi batas minimal hari kerja.');
+    }
+    if (evalRes.cols[3].alert) {
+      actions.push('<b>Verifikasi Kapasitas &amp; Afiliasi Penyedia (Kolom G):</b> Periksa Sisa Kemampuan Paket (SKP), ketersediaan personel manajerial/peralatan utama penyedia pemenang agar tidak terjadi pinjam bendera atau subkontrak fiktif.');
+    }
+    if (actions.length === 0) {
+      actions.push('<b>Pemantauan Berkala PPK:</b> Indikator utama berada dalam batas wajar. Pastikan pengendalian kontrak, jadwal SPMK, dan mutu fisik lapangan sesuai spesifikasi teknis Dinas PUTR.');
+    }
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ews-upgrade-wrap';
+    wrap.innerHTML = `
+      <div class="ews-matrix-card">
+        <div class="ews-matrix-head">
+          <span>🚨 MATRIKS 5 INDIKATOR SCREENING EWS (KOLOM D–H) &amp; ANTISIPASI AUDIT</span>
+          <span class="ews-matrix-tag">Fokus Pengawasan APIP / Inspektorat</span>
+        </div>
+        <div class="ews-matrix-grid">
+          ${evalRes.cols.map(c => `
+            <div class="ews-col-cell ${c.alert ? 'alert' : ''}">
+              <div>
+                <div class="ews-col-code">${c.code}</div>
+                <div class="ews-col-title">${c.title}</div>
+              </div>
+              <div>
+                <span class="ews-col-badge">${c.alert ? 'Terdeteksi' : 'Tidak Terdeteksi'}</span>
+                <div class="ews-col-note">${c.note}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="ews-legal-box">
+        <h4>⚖️ Landasan Hukum &amp; Dasar Pengawasan Pengadaan Dinas PUTR</h4>
+        <div>
+          1. <b>Perpres No. 16 Tahun 2018 jo. Perpres No. 12 Tahun 2021</b> tentang Pengadaan Barang/Jasa Pemerintah (Pasal 7 Etika Pengadaan &amp; Pencegahan Persekongkolan; Pasal 26 Penyusunan dan Penetapan HPS; Pasal 38–50 Metode Pemilihan Penyedia).<br/>
+          2. <b>Peraturan LKPP No. 12 Tahun 2021</b> tentang Pedoman Pelaksanaan Pengadaan Barang/Jasa Pemerintah melalui Penyedia (Evaluasi Kewajaran Harga di bawah 80% HPS dan Klarifikasi Negosiasi Pengadaan Langsung).<br/>
+          3. <b>Permendagri No. 77 Tahun 2020 &amp; Sistem Pengendalian Intern Pemerintah (PP No. 60 Tahun 2008)</b> sebagai dasar deteksi dini risiko penyimpangan oleh PPK, KPA, dan Inspektorat Daerah Kabupaten Cianjur.
+        </div>
+      </div>
+
+      <div class="ews-action-box">
+        <h4>📋 Langkah Tindak Lanjut yang Harus Dilakukan (PPK / Pokja / APIP)</h4>
+        <ul>${actions.map(a => `<li>${a}</li>`).join('')}</ul>
+      </div>
+    `;
+    modalBox.appendChild(wrap);
+  }
+
+  // Simpan referensi items saat /api/sync dipanggil
+  const origFetch = window.fetch;
+  window.fetch = async function(...args) {
+    const res = await origFetch.apply(this, args);
+    try {
+      if (String(args[0]).includes('/api/sync')) {
+        const clone = res.clone();
+        const data = await clone.json();
+        if (data && Array.isArray(data.items)) {
+          window.__PUTR_ITEMS__ = data.items;
+        }
+      }
+    } catch {}
+    return res;
+  };
+
+  // Pantau setiap kali #detailModal dibuka
+  const modal = document.getElementById('detailModal');
+  if (modal) {
+    const obs = new MutationObserver(() => {
+      if (modal.style.display && modal.style.display !== 'none') {
+        renderUpgradePanel(modal.querySelector('.modal-box'));
+      }
+    });
+    obs.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+})();
+</script>
+
 </body>
 </html>

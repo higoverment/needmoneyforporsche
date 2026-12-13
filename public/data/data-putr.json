@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-13T08:58:42.729810+07:00",
+  "updatedAt": "2026-12-13T09:10:25.805549+07:00",
   "source": "SPSE INAPROC Kabupaten Cianjur (TA 2025–2026) — Khusus Dinas PUTR",
   "items": [
     {
@@ -14,6 +14,8 @@
       "penawaran": 268009500,
       "peserta": 5,
       "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -29,6 +31,8 @@
       "penawaran": 0,
       "peserta": 5,
       "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -44,6 +48,8 @@
       "penawaran": 0,
       "peserta": 5,
       "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -58,7 +64,9 @@
       "hps": 100000000,
       "penawaran": 0,
       "peserta": 1,
-      "pemenang": "PEMENANG BERKONTRAK KODE PAKET 10624165000 NAMA PAKET KONSULTAN PERENC",
+      "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -73,7 +81,9 @@
       "hps": 199900000,
       "penawaran": 0,
       "peserta": 1,
-      "pemenang": "PEMENANG BERKONTRAK KODE PAKET 10630402000 NAMA PAKET PENANGANAN JALAN",
+      "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": true
     },
@@ -88,7 +98,9 @@
       "hps": 100000000,
       "penawaran": 0,
       "peserta": 1,
-      "pemenang": "PEMENANG BERKONTRAK KODE PAKET 10624431000 NAMA PAKET KONSULTAN PERENC",
+      "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -103,7 +115,9 @@
       "hps": 49900000,
       "penawaran": 0,
       "peserta": 1,
-      "pemenang": "PEMENANG BERKONTRAK KODE PAKET 10624248000 NAMA PAKET KONSULTAN PERENC",
+      "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": false
     },
@@ -118,7 +132,9 @@
       "hps": 99700000,
       "penawaran": 0,
       "peserta": 1,
-      "pemenang": "PEMENANG BERKONTRAK KODE PAKET 11249924000 NAMA PAKET KONSULTAN PERENC",
+      "pemenang": "",
+      "durasiHari": null,
+      "jedaAwalHari": null,
       "adendum": 0,
       "gagalUlang": true
     }

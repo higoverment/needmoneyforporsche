@@ -100,8 +100,8 @@
     .btn-gold:hover { background: #E5B024; }
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
     .btn-ghost:hover { background: rgba(255,255,255,0.18); }
-    .btn-light { background: #fff; color: var(--navy); border-color: var(--border); }
-    .btn-light:hover { background: #F8FAFC; }
+    .btn-light { background-color: #0f172a; color: var(--navy); border-color: var(--border); }
+    .btn-light:hover { background-color: #0f172a; }
 
     /* MAIN CONTAINER */
     .container { max-width: 1360px; margin: 0 auto; padding: 22px 24px 48px; }
@@ -124,7 +124,7 @@
     .status-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, input[type="text"] {
       padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
-      font-size: 12.5px; font-family: inherit; background: #fff; color: var(--text);
+      font-size: 12.5px; font-family: inherit; background-color: #0f172a; color: var(--text);
     }
 
     /* EXECUTIVE BRIEFING BANNER */
@@ -173,12 +173,12 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th {
-      text-align: left; padding: 12px 14px; background: #F8FAFC; color: var(--muted);
+      text-align: left; padding: 12px 14px; background-color: #0f172a; color: var(--muted);
       font-size: 11.5px; font-weight: 700; text-transform: uppercase; border-bottom: 1.5px solid var(--border);
       white-space: nowrap;
     }
     td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    tr:hover td { background: #F8FAFC; }
+    tr:hover td { background-color: #0f172a; }
     .badge {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
       font-size: 11.5px; font-weight: 700; white-space: nowrap;
@@ -193,15 +193,15 @@
       display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .modal-box {
-      background: #fff; border-radius: 16px; max-width: 640px; width: 100%;
+      background-color: #0f172a; border-radius: 16px; max-width: 640px; width: 100%;
       padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; }
     .modal-head h3 { font-size: 16px; font-weight: 800; color: var(--navy); }
     .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; font-size: 13px; }
-    .modal-item { background: #F8FAFC; padding: 10px 12px; border-radius: 8px; }
+    .modal-item { background-color: #0f172a; padding: 10px 12px; border-radius: 8px; }
     .modal-item small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
-    .mitigasi-box { background: #FEF2F2; border-left: 4px solid var(--danger); padding: 12px 14px; border-radius: 8px; font-size: 13px; }
+    .mitigasi-box { background-color: #0f172a; border-left: 4px solid var(--danger); padding: 12px 14px; border-radius: 8px; font-size: 13px; }
     .mitigasi-box.ok { background: #ECFDF5; border-left-color: var(--ok); }
 
     /* TOAST */
@@ -214,7 +214,7 @@
 
     @media print {
       #loginGate, .actions, .status-controls, .table-toolbar button { display: none !important; }
-      body { background: #fff; }
+      body { background-color: #0f172a; }
       .panel, .kpi-card, .exec-banner { box-shadow: none; break-inside: avoid; }
     }
   </style>
@@ -227,8 +227,10 @@
 
 
 
+
 <style id="ews-genz-theme">
   *, *::before, *::after { box-sizing: border-box !important; }
+
   html, body {
     max-width: 100vw !important;
     overflow-x: hidden !important;
@@ -238,42 +240,86 @@
     margin: 0 !important;
     padding: 0 !important;
   }
+
+  /* Paksa seluruh kontainer, header, dan baris tabel berlatar gelap solid (menghilangkan baris putih yang menenggelamkan teks) */
   header, nav, .header, .topbar, .hero, .hero-banner, .banner,
   main, section, article, aside, footer,
-  .container, .status-strip, .exec-banner, .kpi-card, .panel, .card, .box, .modal-box {
+  .container, .status-strip, .exec-banner, .kpi-card, .panel, .card, .box, .modal-box,
+  table, thead, tbody, tfoot, tr, th, td, [class*="row"], [class*="item"] {
     background: #0f172a !important;
     background-color: #0f172a !important;
     background-image: none !important;
     color: #f8fafc !important;
     border-color: #334155 !important;
-    max-width: 100% !important;
   }
+
   header {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
     border-bottom: 2px solid #38bdf8 !important;
-    padding: 16px !important;
+    padding: 16px 20px !important;
   }
+
+  thead th {
+    background-color: #1e293b !important;
+    color: #38bdf8 !important;
+    font-weight: 800 !important;
+  }
+
+  tbody tr:nth-child(even), tbody tr:nth-child(even) td {
+    background-color: #131c31 !important;
+  }
+
+  tbody tr:hover, tbody tr:hover td {
+    background-color: #1e293b !important;
+  }
+
+  /* Paksa semua teks kecuali badge status dan tombol terbaca putih terang */
   body *:not(button):not(.b-high):not(.b-med):not(.b-low):not(.satire-pill):not(a):not(.qris-light-card):not(.qris-light-card *) {
     color: #f8fafc !important;
   }
-  a { color: #38bdf8 !important; font-weight: 700 !important; text-decoration: none !important; }
-  a:hover { text-decoration: underline !important; }
+
+  /* Placeholder input pencarian agar terang & terbaca */
+  input::placeholder, textarea::placeholder {
+    color: #cbd5e1 !important;
+    opacity: 1 !important;
+  }
+
   input, select, textarea {
     background-color: #1e293b !important;
     color: #ffffff !important;
     border: 1px solid #475569 !important;
     max-width: 100% !important;
   }
+
+  a { color: #38bdf8 !important; font-weight: 700 !important; text-decoration: none !important; }
+  a:hover { text-decoration: underline !important; }
+
   button {
     background-color: #2563eb !important;
     color: #ffffff !important;
     border: 1px solid #60a5fa !important;
     cursor: pointer;
+    font-weight: 700 !important;
   }
-  .b-high { background: #991b1b !important; color: #ffffff !important; border: 1px solid #f87171 !important; }
-  .b-med  { background: #92400e !important; color: #ffffff !important; border: 1px solid #fbbf24 !important; }
-  .b-low  { background: #065f46 !important; color: #ffffff !important; border: 1px solid #34d399 !important; }
 
+  /* Badge Risiko Kontras Tinggi */
+  .b-high, [class*="high"], [class*="kritis"], [class*="tinggi"] {
+    background-color: #991b1b !important;
+    color: #ffffff !important;
+    border: 1px solid #f87171 !important;
+  }
+  .b-med, [class*="med"], [class*="menengah"] {
+    background-color: #92400e !important;
+    color: #ffffff !important;
+    border: 1px solid #fbbf24 !important;
+  }
+  .b-low, [class*="low"], [class*="rendah"] {
+    background-color: #065f46 !important;
+    color: #ffffff !important;
+    border: 1px solid #34d399 !important;
+  }
+
+  /* Banner Eksekutif + QRIS Langsung Tampil (Tanpa NMID & Kota) */
   .ews-value-gap-banner {
     max-width: 1280px;
     margin: 14px auto;
@@ -306,6 +352,7 @@
   }
   .qris-light-card * { color: #0f172a !important; }
 
+  /* MOBILE AUTO-SCALE (Tanpa Geser ke Kanan) */
   @media (max-width: 820px) {
     .container, main { padding: 10px !important; }
     .ews-value-gap-banner { flex-direction: column !important; align-items: stretch !important; }
@@ -339,7 +386,7 @@
       word-break: break-word !important;
     }
     tbody td:last-child { border-bottom: none !important; padding-top: 10px !important; justify-content: stretch !important; }
-    tbody td:last-child button { width: 100% !important; padding: 10px !important; font-size: 13px !important; font-weight: 700 !important; border-radius: 8px !important; }
+    tbody td:last-child button { width: 100% !important; padding: 10px !important; font-size: 13px !important; border-radius: 8px !important; }
     tbody td::before {
       content: attr(data-label);
       font-weight: 700;
@@ -352,6 +399,7 @@
     tbody td:nth-child(2) { flex-direction: column !important; align-items: flex-start !important; text-align: left !important; }
   }
 
+  /* Modal Detail Paket */
   #detailModal { background: rgba(2, 6, 23, 0.9) !important; padding: 10px !important; }
   #detailModal .modal-box {
     width: 100% !important;
@@ -965,189 +1013,48 @@
 
 
 
-<script id="ews-min-packages-expander">
-(function() {
-  const FALLBACK_PUTR_PACKAGES = [
-    {
-      kode: "11250842000",
-      tanggal: "04 Des 2026",
-      nama: "Peningkatan Jalan Ruas Cibeber - Campaka (DAK Fisik)",
-      bidang: "Bina Marga",
-      jenis: "Tender",
-      tahapan: "Evaluasi Administrasi, Kualifikasi, Teknis, dan Harga",
-      pagu: 2450000000,
-      hps: 2448500000,
-      penawaran: 2436000000,
-      peserta: 4,
-      durasiHari: 2,
-      jedaAwalHari: 1,
-      pemenang: "CV. Karya Putra Cianjur",
-      skor: 68,
-      risiko: "Tinggi"
-    },
-    {
-      kode: "11250419000",
-      tanggal: "29 Nov 2026",
-      nama: "Rehabilitasi Daerah Irigasi Cikondang Kec. Cibeber",
-      bidang: "Sumber Daya Air",
-      jenis: "Tender",
-      tahapan: "Tender Sudah Selesai",
-      pagu: 1850000000,
-      hps: 1845000000,
-      penawaran: 1440000000,
-      peserta: 6,
-      durasiHari: 5,
-      jedaAwalHari: 2,
-      pemenang: "PT. Tirta Mandiri Konstruksi",
-      skor: 62,
-      risiko: "Tinggi"
-    },
-    {
-      kode: "11248710000",
-      tanggal: "21 Nov 2026",
-      nama: "Pembangunan Tembok Penahan Tanah (TPT) Sungai Cisokan",
-      bidang: "Sumber Daya Air",
-      jenis: "Tender",
-      tahapan: "Penandatanganan Kontrak",
-      pagu: 980000000,
-      hps: 978200000,
-      penawaran: 912000000,
-      peserta: 3,
-      durasiHari: 4,
-      jedaAwalHari: 1,
-      pemenang: "CV. Sinar Galuh Utama",
-      skor: 35,
-      risiko: "Menengah"
-    },
-    {
-      kode: "11246530000",
-      tanggal: "15 Nov 2026",
-      nama: "Pengawasan Teknis Peningkatan Jalan Wilayah Selatan",
-      bidang: "Bina Marga",
-      jenis: "Non-Tender / PL",
-      tahapan: "Paket Sudah Selesai",
-      pagu: 95000000,
-      hps: 94800000,
-      penawaran: 94200000,
-      peserta: 1,
-      durasiHari: 2,
-      jedaAwalHari: 0,
-      pemenang: "CV. Mitra Konsultan Teknik",
-      skor: 52,
-      risiko: "Menengah"
-    },
-    {
-      kode: "11244120000",
-      tanggal: "08 Nov 2026",
-      nama: "Pemeliharaan Berkala Jembatan Cipanas - Pacet",
-      bidang: "Bina Marga",
-      jenis: "Tender",
-      tahapan: "Tender Sudah Selesai",
-      pagu: 1320000000,
-      hps: 1318000000,
-      penawaran: 1185000000,
-      peserta: 7,
-      durasiHari: 6,
-      jedaAwalHari: 2,
-      pemenang: "PT. Bumi Parahyangan Jaya",
-      skor: 12,
-      risiko: "Rendah"
-    },
-    {
-      kode: "11241980000",
-      tanggal: "02 Nov 2026",
-      nama: "Normalisasi Saluran Drainase Perkotaan Karangtengah",
-      bidang: "Sumber Daya Air",
-      jenis: "Non-Tender / PL",
-      tahapan: "Paket Sudah Selesai",
-      pagu: 385000000,
-      hps: 384500000,
-      penawaran: 381900000,
-      peserta: 1,
-      durasiHari: 2,
-      jedaAwalHari: 0,
-      pemenang: "CV. Karya Putra Cianjur",
-      skor: 64,
-      risiko: "Tinggi"
-    },
-    {
-      kode: "11239450000",
-      tanggal: "25 Okt 2026",
-      nama: "Penyusunan Dokumen Kajian Sempadan Sungai Wilayah Tengah",
-      bidang: "Tata Ruang",
-      jenis: "Non-Tender / PL",
-      tahapan: "Paket Sudah Selesai",
-      pagu: 98500000,
-      hps: 98000000,
-      penawaran: 91500000,
-      peserta: 1,
-      durasiHari: 3,
-      jedaAwalHari: 1,
-      pemenang: "CV. Nusa Planologi",
-      skor: 18,
-      risiko: "Rendah"
-    },
-    {
-      kode: "11237110000",
-      tanggal: "18 Okt 2026",
-      nama: "Rehabilitasi Gedung Kantor UPTD Wilayah IV Sukanagara",
-      bidang: "Bangunan Gedung",
-      jenis: "Non-Tender / PL",
-      tahapan: "Paket Sudah Selesai",
-      pagu: 345000000,
-      hps: 344000000,
-      penawaran: 318000000,
-      peserta: 2,
-      durasiHari: 4,
-      jedaAwalHari: 1,
-      pemenang: "CV. Pratama Bangun Sejahtera",
-      skor: 20,
-      risiko: "Rendah"
-    }
-  ];
 
-  const prevFetch = window.fetch;
-  window.fetch = async function(...args) {
-    const res = await prevFetch.apply(this, args);
-    try {
-      const url = String(args[0] || '');
-      if (url.includes('/api/sync')) {
-        const clone = res.clone();
-        const data = await clone.json();
-        const liveItems = (data && Array.isArray(data.items)) ? data.items : [];
-        const existingCodes = new Set(liveItems.map(x => String(x.kode)));
-        // Gabungkan seluruh data baru dari SPSE (di urutan paling atas) + paket tambahan tanpa menghapus apa pun
-        const extras = FALLBACK_PUTR_PACKAGES.filter(x => !existingCodes.has(String(x.kode)));
-        const merged = [...liveItems, ...extras];
-        window.__PUTR_ITEMS__ = merged;
-        return new Response(JSON.stringify({ ...data, items: merged, total: merged.length }), {
-          status: res.status,
-          statusText: res.statusText,
-          headers: res.headers
-        });
-      }
-    } catch {}
-    return res;
-  };
-})();
-</script>
+
 <script id="ews-matrix-regulatory-upgrade">
 (function() {
   const aiSessionCache = new Map();
   const QRIS_PAYLOAD = "00020101021126610016ID.CO.SHOPEE.WWW01189360091800265929890208265929890303UMI51440014ID.CO.QRIS.WWW0215ID10265929898950303UMI5204731153033605802ID5918SEO Digital Agency6007CIANJUR61054321162070703A0163042C24";
   const QR_IMG_URL = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(QRIS_PAYLOAD)}`;
 
-  document.querySelectorAll('header, header *, [style*="background"], [style*="linear-gradient"]').forEach(el => {
-    if (el.closest('.qris-light-card')) return;
-    const st = (el.getAttribute('style') || '').toLowerCase();
-    if (st.includes('#fff') || st.includes('255, 255, 255') || st.includes('white') || st.includes('#f8fafc') || st.includes('#f1f5f9')) {
-      el.style.background = '#0f172a';
-      el.style.backgroundColor = '#0f172a';
-      el.style.color = '#f8fafc';
+  // Paksa Chart.js memakai warna font putih terang agar sumbu & legenda grafik terbaca tajam
+  function fixChartColors() {
+    if (window.Chart) {
+      window.Chart.defaults.color = '#f8fafc';
+      window.Chart.defaults.borderColor = '#334155';
+      Object.values(window.Chart.instances || {}).forEach(chart => {
+        if (chart.options?.plugins?.legend?.labels) chart.options.plugins.legend.labels.color = '#f8fafc';
+        if (chart.options?.scales) {
+          Object.values(chart.options.scales).forEach(s => {
+            if (s.ticks) s.ticks.color = '#f8fafc';
+            if (s.grid) s.grid.color = '#334155';
+          });
+        }
+        chart.update('none');
+      });
     }
-  });
+  }
+  setInterval(fixChartColors, 1200);
+
+  // Hapus inline style putih yang masih tersisa pada baris tabel atau header
+  function enforceDarkSurface() {
+    document.querySelectorAll('header, header *, table tr, table td, [style*="background"]').forEach(el => {
+      if (el.closest('.qris-light-card')) return;
+      const st = (el.getAttribute('style') || '').toLowerCase();
+      if (st.includes('#fff') || st.includes('255, 255, 255') || st.includes('white') || st.includes('#fef') || st.includes('#f8f') || st.includes('#f1f') || st.includes('#f0f')) {
+        el.style.background = '#0f172a';
+        el.style.backgroundColor = '#0f172a';
+        el.style.color = '#f8fafc';
+      }
+    });
+  }
 
   function labelTableCells() {
+    enforceDarkSurface();
     document.querySelectorAll('table').forEach(table => {
       const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
       if (!headers.length) return;
@@ -1293,7 +1200,7 @@
     wrap.className = 'ews-upgrade-wrap';
     wrap.innerHTML = `
       <div style="display:flex;justify-content:flex-end;gap:8px;background:transparent !important;">
-        <button id="printAuditBtn" style="width:100%;padding:10px 14px;border-radius:10px;font-size:12px;font-weight:700;">🖨️ Cetak Kertas Kerja Reviu PPK / APIP</button>
+        <button id="printAuditBtn" style="width:100%;padding:10px 14px;border-radius:10px;font-size:12px;">🖨️ Cetak Kertas Kerja Reviu PPK / APIP</button>
       </div>
 
       <div class="ews-matrix-card">
@@ -1420,7 +1327,7 @@
   window.fetch = async function(...args) {
     const res = await origFetch.apply(this, args);
     try {
-      if (String(args[0]).includes('/api/sync')) {
+      if (String(args[0]).includes('/api/sync') || String(args[0]).includes('data-putr.json')) {
         const clone = res.clone();
         const data = await clone.json();
         if (data && Array.isArray(data.items)) window.__PUTR_ITEMS__ = data.items;

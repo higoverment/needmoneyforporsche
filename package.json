@@ -1,0 +1,9 @@
+{
+  "name": "ews-putr-cianjur-v2",
+  "version": "2.4.0",
+  "description": "Early Warning System (EWS) Pengadaan Barang & Jasa — Dinas PUTR Kabupaten Cianjur (Live SPSE/INAPROC Auto-Sync)",
+  "private": true,
+  "engines": {
+    "node": ">=18.x"
+  }
+}

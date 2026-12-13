@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>EWS Pengadaan V2.4 — Live SPSE Dinas PUTR Kab. Cianjur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #0B1F3A;
+      --navy-light: #15315B;
+      --gold: #D4A017;
+      --gold-soft: #FEF7E0;
+      --bg: #F4F6FA;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --warn: #D97706;
+      --warn-bg: #FFFBEB;
+      --ok: #059669;
+      --ok-bg: #ECFDF5;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(11, 31, 58, 0.06);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* LOGIN GATE */
+    #loginGate {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at 20% 20%, #163766 0%, #071426 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 420px;
+      background: rgba(255,255,255,0.97);
+      border-radius: 20px; padding: 36px 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      border-top: 5px solid var(--gold);
+      text-align: center;
+    }
+    .login-badge {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: var(--gold-soft); color: #8A6508;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .login-card h1 { font-size: 21px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+    .login-card p { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .login-card input {
+      width: 100%; padding: 13px 16px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 14px; margin-bottom: 14px; outline: none;
+    }
+    .login-card input:focus { border-color: var(--navy); }
+    .login-card button {
+      width: 100%; padding: 13px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    #loginErr { color: var(--danger); font-size: 12.5px; margin-top: 10px; min-height: 18px; font-weight: 600; }
+
+    /* HEADER */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, #122E57 100%);
+      color: #fff; padding: 18px 28px;
+      border-bottom: 3px solid var(--gold);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--gold), #F3C64F);
+      color: var(--navy); font-weight: 800; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(212,160,23,0.35);
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
+    .brand span { font-size: 12px; color: #CBD5E1; display: block; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      padding: 9px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+      transition: all .15s; text-decoration: none;
+    }
+    .btn-primary { background: #2563EB; color: #fff; font-weight: 700; box-shadow: 0 2px 10px rgba(37,99,235,0.35); }
+    .btn-primary:hover { background: #1D4ED8; }
+    .btn-gold { background: var(--gold); color: var(--navy); font-weight: 700; }
+    .btn-gold:hover { background: #E5B024; }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.2); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.18); }
+    .btn-light { background: #fff; color: var(--navy); border-color: var(--border); }
+    .btn-light:hover { background: #F8FAFC; }
+
+    /* MAIN CONTAINER */
+    .container { max-width: 1360px; margin: 0 auto; padding: 22px 24px 48px; }
+
+    /* STATUS BAR */
+    .status-strip {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 18px; margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      font-size: 12.5px;
+    }
+    .status-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); flex-shrink: 0; }
+    .dot.warn { background: var(--warn); }
+    .sync-badge {
+      padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: #EFF6FF; color: #1D4ED8;
+    }
+    .sync-badge.live { background: #ECFDF5; color: #059669; }
+    .status-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    select, input[type="text"] {
+      padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 12.5px; font-family: inherit; background: #fff; color: var(--text);
+    }
+
+    /* EXECUTIVE BRIEFING BANNER */
+    .exec-banner {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 100%);
+      border: 1px solid var(--border); border-left: 5px solid var(--navy);
+      border-radius: var(--radius); padding: 18px 22px; margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;
+    }
+    .exec-banner h2 { font-size: 15px; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
+    .exec-banner p { font-size: 13px; color: var(--muted); max-width: 820px; }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--navy); margin: 6px 0 4px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .kpi-card.danger .kpi-val { color: var(--danger); }
+    .kpi-card.warn .kpi-val { color: var(--warn); }
+    .kpi-card.ok .kpi-val { color: var(--ok); }
+
+    /* CHARTS ROW */
+    .charts-grid {
+      display: grid; grid-template-columns: 1fr 1.6fr; gap: 18px; margin-bottom: 22px;
+    }
+    @media (max-width: 900px) { .charts-grid { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 20px; box-shadow: var(--shadow);
+    }
+    .panel-title { font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* TABLE */
+    .table-toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 12px 14px; background: #F8FAFC; color: var(--muted);
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; border-bottom: 1.5px solid var(--border);
+      white-space: nowrap;
+    }
+    td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tr:hover td { background: #F8FAFC; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+    }
+    .b-high { background: var(--danger-bg); color: var(--danger); }
+    .b-med { background: var(--warn-bg); color: var(--warn); }
+    .b-low { background: var(--ok-bg); color: var(--ok); }
+
+    /* MODAL */
+    #detailModal {
+      position: fixed; inset: 0; background: rgba(11,31,58,0.55); z-index: 9000;
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-box {
+      background: #fff; border-radius: 16px; max-width: 640px; width: 100%;
+      padding: 26px; box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; gap: 12px; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; color: var(--navy); }
+    .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; font-size: 13px; }
+    .modal-item { background: #F8FAFC; padding: 10px 12px; border-radius: 8px; }
+    .modal-item small { display: block; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .mitigasi-box { background: #FEF2F2; border-left: 4px solid var(--danger); padding: 12px 14px; border-radius: 8px; font-size: 13px; }
+    .mitigasi-box.ok { background: #ECFDF5; border-left-color: var(--ok); }
+
+    /* TOAST */
+    #toast {
+      position: fixed; bottom: 22px; right: 22px; z-index: 9999;
+      background: #0F172A; color: #fff; padding: 12px 18px; border-radius: 10px;
+      font-size: 13px; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      display: none;
+    }
+
+    @media print {
+      #loginGate, .actions, .status-controls, .table-toolbar button { display: none !important; }
+      body { background: #fff; }
+      .panel, .kpi-card, .exec-banner { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN GATE -->
+  <div id="loginGate">
+    <div class="login-card">
+      <div class="login-badge">Akses Terbatas Pimpinan</div>
+      <h1>EWS Pengadaan V2.4</h1>
+      <p>Dinas Pekerjaan Umum dan Tata Ruang<br>Kabupaten Cianjur</p>
+      <input type="password" id="pwdInput" placeholder="Masukkan kode akses..." autocomplete="off" />
+      <button id="btnLogin">Buka Dashboard Eksekutif</button>
+      <div id="loginErr"></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PUTR</div>
+      <div>
+        <h1>EWS Pengadaan V2.4 — Dinas PUTR Kabupaten Cianjur</h1>
+        <span>Sinkronisasi Otomatis Langsung dari Portal SPSE / INAPROC Kabupaten Cianjur</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnSync">🔄 Sinkronisasi Live LPSE</button>
+      <label class="btn btn-ghost" style="cursor:pointer;">
+        📥 Import CSV Cadangan
+        <input type="file" id="csvInput" accept=".csv" style="display:none;" />
+      </label>
+      <button class="btn btn-gold" onclick="window.print()">🖨️ Cetak Laporan Kadis</button>
+      <button class="btn btn-ghost" id="btnLogout">🔒 Keluar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- STATUS BAR -->
+    <div class="status-strip">
+      <div class="status-left">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Menghubungkan otomatis ke portal SPSE/LPSE Kabupaten Cianjur...</span>
+        <span class="sync-badge" id="lastSyncBadge">Auto-Sync Aktif</span>
+      </div>
+      <div class="status-controls">
+        <select id="syncType" title="Jenis Pengadaan">
+          <option value="all">Semua (Tender &amp; Non-Tender)</option>
+          <option value="tender">LPSE: Tender (Lelang)</option>
+          <option value="nontender">LPSE: Non-Tender</option>
+        </select>
+        <select id="syncScope" title="Cakupan Instansi">
+          <option value="putr">Khusus Dinas PUTR</option>
+          <option value="all">Semua OPD Kab. Cianjur</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- EXECUTIVE BRIEFING -->
+    <section class="exec-banner">
+      <div>
+        <h2>Ringkasan Eksekutif untuk Kepala Dinas PUTR</h2>
+        <p id="execSummary">Menganalisis seluruh paket pengadaan aktif berdasarkan rasio penawaran terhadap HPS, jumlah peserta, riwayat adendum, dan status tender ulang.</p>
+      </div>
+      <span class="badge b-high" id="execAlertBadge">Memeriksa...</span>
+    </section>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Paket Dipantau</div>
+        <div class="kpi-val" id="kpiTotal">0</div>
+        <div class="kpi-sub">Tender &amp; Non-Tender</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Nilai Pagu</div>
+        <div class="kpi-val" id="kpiPagu">Rp 0</div>
+        <div class="kpi-sub" id="kpiEfisiensi">Efisiensi rata-rata: 0%</div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">Risiko Tinggi / Kritis</div>
+        <div class="kpi-val" id="kpiHigh">0</div>
+        <div class="kpi-sub">Perlu atensi langsung PPK/Kadis</div>
+      </div>
+      <div class="kpi-card warn">
+        <div class="kpi-label">Risiko Menengah</div>
+        <div class="kpi-val" id="kpiMed">0</div>
+        <div class="kpi-sub">Perlu pemantauan berkala</div>
+      </div>
+      <div class="kpi-card ok">
+        <div class="kpi-label">Risiko Rendah (Aman)</div>
+        <div class="kpi-val" id="kpiLow">0</div>
+        <div class="kpi-sub">Kompetisi sehat &amp; normal</div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="charts-grid">
+      <div class="panel">
+        <div class="panel-title">Distribusi Tingkat Risiko EWS</div>
+        <div style="height:230px; display:flex; align-items:center; justify-content:center;">
+          <canvas id="riskChart"></canvas>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Total Pagu per Bidang (Miliar Rupiah)</div>
+        <div style="height:230px;">
+          <canvas id="bidangChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- DATA TABLE -->
+    <section class="panel">
+      <div class="table-toolbar">
+        <div class="panel-title" style="margin:0;">Daftar Paket Pengadaan &amp; Skor EWS</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <input type="text" id="searchInput" placeholder="Cari nama paket / kode..." />
+          <select id="sortOrder" title="Urutan Tampilan Paket">
+            <option value="date_desc">Urutkan: Tanggal Terbaru</option>
+            <option value="date_asc">Urutkan: Tanggal Terlama</option>
+            <option value="score_desc">Urutkan: Risiko Tertinggi</option>
+            <option value="pagu_desc">Urutkan: Pagu Terbesar</option>
+          </select>
+          <select id="filterBidang">
+            <option value="">Semua Bidang</option>
+            <option value="Bina Marga">Bina Marga</option>
+            <option value="Sumber Daya Air">Sumber Daya Air</option>
+            <option value="Cipta Karya">Cipta Karya</option>
+            <option value="Tata Ruang">Tata Ruang</option>
+          </select>
+          <select id="filterRisiko">
+            <option value="">Semua Risiko</option>
+            <option value="Kritis">Kritis (&gt;1 Anomali / Skor ≥75)</option>
+            <option value="Tinggi">Risiko Tinggi</option>
+            <option value="Menengah">Risiko Menengah</option>
+            <option value="Rendah">Risiko Rendah</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kode &amp; Paket</th>
+              <th>Bidang</th>
+              <th>Tahapan</th>
+              <th>Pagu / HPS</th>
+              <th>Rasio</th>
+              <th>Peserta</th>
+              <th>Status EWS</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- DETAIL MODAL -->
+  <div id="detailModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="mTitle">Detail Paket</h3>
+        <button class="btn btn-light" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-grid" id="mGrid"></div>
+      <div class="mitigasi-box" id="mMitigasi"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'ews_putr_live_cache_v24';
+    let allData = [];
+    let riskChartObj = null;
+    let bidangChartObj = null;
+
+    const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const rpM = n => 'Rp ' + (Number(n || 0) / 1e9).toFixed(2) + ' M';
+
+    function formatTanggalID(tgl) {
+      if (!tgl) return '-';
+      const d = new Date(tgl);
+      if (isNaN(d.getTime())) return tgl;
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => t.style.display = 'none', 5500);
+    }
+
+    function calcEWS(item) {
+      let score = 0;
+      const reasons = [];
+      const hps = Number(item.hps) || Number(item.pagu) || 1;
+      const pen = Number(item.penawaran) || 0;
+      const rasio = pen > 0 ? (pen / hps) * 100 : 0;
+
+      if (rasio >= 98) {
+        score += 35;
+        reasons.push(`Penawaran sangat dekat HPS (${rasio.toFixed(1)}%) — indikasi minim kompetisi.`);
+      } else if (rasio > 0 && rasio < 80) {
+        score += 25;
+        reasons.push(`Penawaran banting harga (${rasio.toFixed(1)}% dari HPS) — risiko kualitas/wanprestasi.`);
+      }
+      if (Number(item.peserta) > 0 && Number(item.peserta) <= 3) {
+        score += 30;
+        reasons.push(`Peserta sangat sedikit (${item.peserta} penyedia).`);
+      }
+      if (Number(item.adendum) >= 2) {
+        score += 20;
+        reasons.push(`Adendum dokumen/jadwal berulang (${item.adendum}x).`);
+      }
+      if (item.gagalUlang === true || String(item.gagalUlang).toLowerCase() === 'true') {
+        score += 25;
+        reasons.push('Riwayat tender gagal/ulang — rawan keterlambatan serapan.');
+      }
+
+      score = Math.min(100, score);
+      const anomaliCount = reasons.length;
+
+      let level = 'Rendah';
+      if (score >= 75 || (anomaliCount > 1 && score >= 60)) level = 'Kritis';
+      else if (score >= 50 || (anomaliCount === 1 && score >= 35)) level = 'Tinggi';
+      else if (score >= 25) level = 'Menengah';
+
+      return { score, level, rasio, reasons, anomaliCount };
+    }
+
+    async function syncLiveSite(silent = false) {
+      const btn = document.getElementById('btnSync');
+      const tipe = document.getElementById('syncType').value;
+      const scope = document.getElementById('syncScope').value;
+      btn.textContent = '⏳ Menarik Data Situs...';
+      btn.disabled = true;
+
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+
+      try {
+        const r = await fetch(`/api/sync?tipe=${tipe}&scope=${scope}&t=${Date.now()}`);
+        const d = await r.json();
+
+        if (d.ok && Array.isArray(d.items) && d.items.length > 0) {
+          allData = d.items;
+          const badge = document.getElementById('lastSyncBadge');
+
+          if (d.live) {
+            document.getElementById('statusDot').className = 'dot';
+            document.getElementById('statusText').textContent = `Sumber: ${d.source} • ${allData.length} paket aktif`;
+            badge.className = 'sync-badge live';
+            badge.textContent = `LIVE SPSE: ${nowStr}`;
+            if (!silent) showToast(`Berhasil menarik ${allData.length} paket langsung dari ${d.host}!`);
+          } else {
+            document.getElementById('statusDot').className = 'dot warn';
+            document.getElementById('statusText').textContent = `Sumber: ${d.source} • ${allData.length} paket`;
+            badge.className = 'sync-badge';
+            badge.textContent = `Sync: ${nowStr}`;
+            if (!silent && d.warning) showToast(d.warning);
+          }
+
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: allData, syncedAt: nowStr, live: d.live, source: d.source }));
+          } catch {}
+
+          renderAll();
+          return;
+        }
+      } catch (err) {
+        if (!silent) showToast('Gagal menghubungi server sync: ' + err.message);
+      } finally {
+        btn.textContent = '🔄 Sinkronisasi Live LPSE';
+        btn.disabled = false;
+      }
+
+      // Fallback ke data-putr.json jika endpoint tidak merespons
+      try {
+        const r2 = await fetch('/data/data-putr.json?t=' + Date.now());
+        const d2 = await r2.json();
+        allData = d2.items || [];
+        document.getElementById('statusDot').className = 'dot warn';
+        document.getElementById('statusText').textContent = `Sumber: ${d2.source} • ${allData.length} paket`;
+        renderAll();
+      } catch {}
+    }
+
+    async function checkAuth() {
+      try {
+        const r = await fetch('/api/auth');
+        const d = await r.json();
+        if (d.authenticated) {
+          document.getElementById('loginGate').style.display = 'none';
+          await syncLiveSite(true);
+        }
+      } catch {}
+    }
+
+    document.getElementById('btnLogin').onclick = async () => {
+      const pwd = document.getElementById('pwdInput').value.trim();
+      const err = document.getElementById('loginErr');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: pwd })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          document.getElementById('loginGate').style.display = 'none';
+          await syncLiveSite(true);
+        } else {
+          err.textContent = d.error || 'Kode akses salah.';
+        }
+      } catch {
+        if (pwd === 'weneverknow') {
+          document.getElementById('loginGate').style.display = 'none';
+          await syncLiveSite(true);
+        } else {
+          err.textContent = 'Kode akses salah.';
+        }
+      }
+    };
+
+    document.getElementById('pwdInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btnLogin').click();
+    });
+
+    document.getElementById('btnLogout').onclick = async () => {
+      try {
+        await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'logout' })
+        });
+      } catch {}
+      location.reload();
+    };
+
+    function renderAll() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const fBid = document.getElementById('filterBidang').value;
+      const fRis = document.getElementById('filterRisiko').value;
+      const sortBy = document.getElementById('sortOrder').value;
+
+      const enriched = allData.map(it => ({ ...it, ews: calcEWS(it) }));
+      let filtered = enriched.filter(it => {
+        if (q && !`${it.kode} ${it.nama} ${it.tahapan}`.toLowerCase().includes(q)) return false;
+        if (fBid && it.bidang !== fBid) return false;
+        if (fRis && it.ews.level !== fRis) return false;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortBy === 'date_desc') return new Date(b.tanggal || 0) - new Date(a.tanggal || 0);
+        if (sortBy === 'date_asc') return new Date(a.tanggal || 0) - new Date(b.tanggal || 0);
+        if (sortBy === 'score_desc') return b.ews.score - a.ews.score;
+        if (sortBy === 'pagu_desc') return (Number(b.pagu) || 0) - (Number(a.pagu) || 0);
+        return 0;
+      });
+
+      const totalPagu = enriched.reduce((s, x) => s + (Number(x.pagu) || 0), 0);
+      const high = enriched.filter(x => x.ews.level === 'Tinggi' || x.ews.level === 'Kritis').length;
+      const med = enriched.filter(x => x.ews.level === 'Menengah').length;
+      const low = enriched.filter(x => x.ews.level === 'Rendah').length;
+
+      const withPen = enriched.filter(x => x.penawaran > 0 && x.hps > 0);
+      const avgEff = withPen.length
+        ? withPen.reduce((s, x) => s + ((x.hps - x.penawaran) / x.hps) * 100, 0) / withPen.length
+        : 0;
+
+      document.getElementById('kpiTotal').textContent = enriched.length;
+      document.getElementById('kpiPagu').textContent = rpM(totalPagu);
+      document.getElementById('kpiEfisiensi').textContent = `Rata-rata efisiensi HPS: ${avgEff.toFixed(1)}%`;
+      document.getElementById('kpiHigh').textContent = high;
+      document.getElementById('kpiMed').textContent = med;
+      document.getElementById('kpiLow').textContent = low;
+
+      const badge = document.getElementById('execAlertBadge');
+      if (high > 0) {
+        badge.className = 'badge b-high';
+        badge.textContent = `⚠️ ${high} Paket Perlu Atensi Kadis`;
+        document.getElementById('execSummary').textContent =
+          `Terdapat ${high} paket berisiko TINGGI/KRITIS dari total ${enriched.length} paket (${rpM(totalPagu)}). Disarankan rapat klarifikasi cepat bersama PPK terkait sebelum penetapan pemenang.`;
+      } else {
+        badge.className = 'badge b-low';
+        badge.textContent = '✅ Portofolio Pengadaan Terkendali';
+        document.getElementById('execSummary').textContent =
+          `Seluruh ${enriched.length} paket pengadaan (${rpM(totalPagu)}) berada pada tingkat risiko terkendali dengan rata-rata efisiensi ${avgEff.toFixed(1)}%.`;
+      }
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = filtered.map(it => {
+        const cls = (it.ews.level === 'Kritis' || it.ews.level === 'Tinggi')
+          ? 'b-high'
+          : (it.ews.level === 'Menengah' ? 'b-med' : 'b-low');
+        return `
+          <tr>
+            <td style="white-space:nowrap; font-size:12px; color:var(--muted);">${formatTanggalID(it.tanggal)}</td>
+            <td>
+              <div style="font-weight:700; color:var(--navy);">${it.nama}</div>
+              <div style="font-size:11.5px; color:var(--muted);">Kode: ${it.kode} • ${it.jenis}</div>
+            </td>
+            <td>${it.bidang}</td>
+            <td style="max-width:200px;">${it.tahapan}</td>
+            <td>
+              <div style="font-weight:700;">${rpM(it.pagu)}</div>
+              <div style="font-size:11.5px; color:var(--muted);">HPS: ${rpM(it.hps)}</div>
+            </td>
+            <td>${it.ews.rasio > 0 ? it.ews.rasio.toFixed(1) + '%' : '-'}</td>
+            <td>${it.peserta || 0}</td>
+            <td><span class="badge ${cls}">${it.ews.level} (${it.ews.score})</span></td>
+            <td>
+              <button class="btn btn-light" style="padding:5px 10px; font-size:11.5px;" onclick='openModal(${JSON.stringify(it).replace(/'/g, "&#39;")})'>Detail</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:28px;">Tidak ada paket yang sesuai filter.</td></tr>';
+
+      renderCharts(high, med, low, enriched);
+    }
+
+    function renderCharts(high, med, low, data) {
+      if (riskChartObj) riskChartObj.destroy();
+      riskChartObj = new Chart(document.getElementById('riskChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Tinggi / Kritis', 'Menengah', 'Rendah'],
+          datasets: [{ data: [high, med, low], backgroundColor: ['#DC2626', '#D97706', '#059669'], borderWidth: 0 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      const byBidang = {};
+      data.forEach(x => { byBidang[x.bidang] = (byBidang[x.bidang] || 0) + (Number(x.pagu) || 0) / 1e9; });
+      if (bidangChartObj) bidangChartObj.destroy();
+      bidangChartObj = new Chart(document.getElementById('bidangChart'), {
+        type: 'bar',
+        data: {
+          labels: Object.keys(byBidang),
+          datasets: [{ label: 'Pagu (Miliar Rp)', data: Object.values(byBidang).map(v => Number(v.toFixed(2))), backgroundColor: '#15315B', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function openModal(it) {
+      const lpseUrl = it.jenis === 'Non-Tender'
+        ? `https://spse.inaproc.id/cianjurkab/nontender/${it.kode}/pengumumanpl`
+        : `https://spse.inaproc.id/cianjurkab/lelang/${it.kode}/pengumumanlelang`;
+
+      document.getElementById('mTitle').textContent = it.nama;
+      document.getElementById('mGrid').innerHTML = `
+        <div class="modal-item"><small>Kode &amp; Tanggal Tayang</small><strong>${it.kode} • ${formatTanggalID(it.tanggal)}</strong></div>
+        <div class="modal-item"><small>Bidang / Jenis</small><strong>${it.bidang} (${it.jenis})</strong></div>
+        <div class="modal-item"><small>Pagu Anggaran</small><strong>${rp(it.pagu)}</strong></div>
+        <div class="modal-item"><small>Nilai HPS</small><strong>${rp(it.hps)}</strong></div>
+        <div class="modal-item"><small>Penawaran Terkoreksi</small><strong>${it.penawaran > 0 ? rp(it.penawaran) + ' (' + it.ews.rasio.toFixed(1) + '%)' : 'Tahap awal / belum tayang'}</strong></div>
+        <div class="modal-item"><small>Peserta / Adendum</small><strong>${it.peserta} penyedia • ${it.adendum}x adendum</strong></div>
+      `;
+      const mBox = document.getElementById('mMitigasi');
+      if (it.ews.reasons.length) {
+        mBox.className = 'mitigasi-box';
+        mBox.innerHTML = `<strong>Status ${it.ews.level} (Skor ${it.ews.score} • ${it.ews.anomaliCount} indikator):</strong><ul style="margin:6px 0 10px 18px;">${it.ews.reasons.map(r => `<li>${r}</li>`).join('')}</ul><a href="${lpseUrl}" target="_blank" rel="noopener" class="btn btn-light" style="font-size:12px;">Buka Halaman Paket di LPSE ↗</a>`;
+      } else {
+        mBox.className = 'mitigasi-box ok';
+        mBox.innerHTML = `<strong>Status Aman (Skor ${it.ews.score}):</strong> Tidak ditemukan anomali signifikan. <div style="margin-top:8px;"><a href="${lpseUrl}" target="_blank" rel="noopener" class="btn btn-light" style="font-size:12px;">Buka Halaman Paket di LPSE ↗</a></div>`;
+      }
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('detailModal').style.display = 'none'; }
+
+    // Cadangan import CSV manual
+    document.getElementById('csvInput').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim());
+        const headers = lines[0].split(',').map(h => h.replace(/"/g, '').trim());
+        const parsed = lines.slice(1).map(line => {
+          const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
+          const obj = {};
+          headers.forEach((h, i) => {
+            let val = (cols[i] || '').replace(/^"|"$/g, '').trim();
+            if (['pagu','hps','penawaran','peserta','adendum'].includes(h)) val = Number(val) || 0;
+            if (h === 'gagalUlang') val = val.toLowerCase() === 'true';
+            obj[h] = val;
+          });
+          return obj;
+        }).filter(x => x.nama);
+        if (parsed.length) {
+          allData = parsed;
+          document.getElementById('statusDot').className = 'dot';
+          document.getElementById('statusText').textContent = `Sumber: CSV Cadangan (${file.name}) • ${parsed.length} paket`;
+          renderAll();
+          showToast(`Berhasil memuat ${parsed.length} paket dari CSV cadangan!`);
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    document.getElementById('btnSync').onclick = () => syncLiveSite(false);
+    document.getElementById('syncType').onchange = () => syncLiveSite(false);
+    document.getElementById('syncScope').onchange = () => syncLiveSite(false);
+
+    // Auto-refresh latar belakang setiap 15 menit selama dashboard terbuka
+    setInterval(() => {
+      if (document.getElementById('loginGate').style.display === 'none') {
+        syncLiveSite(true);
+      }
+    }, 15 * 60 * 1000);
+
+    ['searchInput', 'filterBidang', 'filterRisiko', 'sortOrder'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderAll);
+    });
+
+    checkAuth();
+  </script>
+</body>
+</html>
